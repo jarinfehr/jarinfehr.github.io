@@ -62,9 +62,13 @@ What changes and what doesn't:
 4. In the new `shiftsync` repo, open **index.html** and click the ✏️ pencil. Search (Ctrl+F) for `/Shift-Sync/`. It's in the notification setup as `scope: "/Shift-Sync/"`. Change it to `scope: "/shiftsync/"`, then click **Commit changes**.
 5. Go to **Settings → Pages**. Set *Branch* to **main** and **/(root)**, then click **Save**.
 
-### 3b. Let the new address in
-- **Firebase:** in the Firebase console, open the **shift-sync** project. Go to **Authentication → Settings → Authorized domains** and add `jarinfehr.github.io`. Keep the old one listed for now. If the app's key is restricted in Google Cloud, add the new address there too.
-- **Cloudflare relay:** notifications go through a small Cloudflare worker named `shift-sync-notify`. Open it in your Cloudflare dashboard. If it lists allowed sites, **add** `https://jarinfehr.github.io` next to `https://thevinylhut.github.io`. Don't replace the old one yet.
+### 3b. Personal notification accounts (done)
+Shift Sync's notifications now run on your **personal** accounts:
+- **OneSignal:** a personal account with a Shift Sync app (App ID `d88edf72-4e65-4332-bdbe-fc5239ffd65b`). It's set to `https://jarinfehr.github.io`, with the service worker at `/shiftsync/`.
+- **Cloudflare:** a personal worker at `https://shift-sync-notify.jarin-trent.workers.dev/`. It holds the OneSignal API key as a secret.
+- **Firebase** still holds the schedule data on the original project. It already works on the new address.
+
+The business OneSignal and Cloudflare keep serving the **old** site until step 3e.
 
 ### 3c. Test the new copy
 Open `https://jarinfehr.github.io/shiftsync/`. Check that the schedule and people load and that admin sign-in works. Notifications on the new link won't work until step 3e. That's expected.
@@ -73,12 +77,13 @@ Open `https://jarinfehr.github.io/shiftsync/`. Check that the schedule and peopl
 From the **old** Shift Sync, send one last notification. Something like: *"Shift Sync has a new home: jarinfehr.github.io/shiftsync — open it and turn notifications back on."*
 
 ### 3e. Switch notifications over
-1. **OneSignal:** in the OneSignal dashboard, open the Shift Sync app's web push settings. Change the **Site URL** to `https://jarinfehr.github.io`. From now on, only the new site can sign people up for notifications.
+1. Nothing to change in OneSignal. The new site already uses your personal OneSignal app.
 2. **Old site → "moved" page:** in the **business** account's `Shift-Sync` repo, open **index.html** and click the ✏️ pencil. Select everything and delete it. Paste in the contents of `old-shift-sync-moved-page/index.html` from this folder, then commit. Anyone using an old bookmark or notification now lands on a page that sends them to the new address.
 3. Open the new link yourself and allow notifications. Ask everyone else to do the same.
 
 ### 3f. Clean up (a few weeks later)
-- In Cloudflare and Firebase, remove `thevinylhut.github.io`.
+- Delete the business Cloudflare worker (`shift-sync-notify` on the business account) and the business OneSignal app.
+- In the personal worker's code, you can remove `https://thevinylhut.github.io` from `ALLOWED_ORIGINS`.
 - Keep the old repo with its "moved" page as long as anyone might still have the old link. It costs nothing.
 
 ## Step 4: Add memories (anytime)
