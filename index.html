@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<meta name="claude:search" content="A personal home page that works like a front hallway: a row of painted doors, each opening a separate little site. One door leads to a camping and trip memories journal, one to the Shift Sync schedule app, and one is still being built. Doors swing open when chosen, the little window scenes shift with the cursor, and a porch light glows and follows the pointer at night.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M6%2031V14a10%2010%200%200%201%2020%200v17Z%22%20fill%3D%22%233f7a3a%22%2F%3E%3Cpath%20d%3D%22M9%2014a7%207%200%200%201%2014%200v3H9Z%22%20fill%3D%22%23f2cf98%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2222%22%20r%3D%221.8%22%20fill%3D%22%23e4c27a%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#25211d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Come on in">
+<meta property="og:description" content="Pick a door: trips and memories, the work schedule, and more to come.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --wall:light-dark(#e8dcc8,#25211d);--wall2:light-dark(#dccbb1,#1b1815);
+  --ink:light-dark(#2a241e,#efe6d8);--soft:light-dark(#5e5142,#c4b6a2);
+  --floor:light-dark(#9a7451,#4a3826);--floor2:light-dark(#7e5c3e,#3a2b1d);
+  --trim:light-dark(#f6efe3,#3a332c);--glow:light-dark(rgba(255,236,200,.55),rgba(255,196,110,.22));
+  --mx:50%;--my:20%}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--wall);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;position:relative}
+/* the porch light follows the pointer */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx) var(--my),var(--glow),transparent 70%);z-index:0}
+header,.hall,footer{position:relative;z-index:1}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{padding-top:clamp(32px,6vw,72px);text-align:center}
+.lamp{width:74px;height:74px;display:block;margin:0 auto 18px;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
+.lamp .bulb{animation:flick 3.2s infinite}
+@keyframes sway{50%{transform:rotate(4deg)}0%,100%{transform:rotate(-4deg)}}
+@keyframes flick{0%,100%{opacity:1}47%{opacity:1}48%{opacity:.7}50%{opacity:1}}
+h1{font:600 clamp(40px,6vw,60px)/1.05 Fraunces,Georgia,serif;margin:0}
+header p{color:var(--soft);margin:12px 0 0;font-size:clamp(18px,2vw,21px)}
+.hall{flex:1;display:flex;flex-direction:column;justify-content:flex-end;margin-top:clamp(28px,5vw,56px)}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,4vw,64px);max-width:1060px;margin:0 auto;width:100%;align-items:start}
+.door{display:block;text-decoration:none;color:inherit;text-align:center;width:min(100%,32vh,260px);justify-self:center;animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.12s + .1s)}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.dw,.frame,.leaf{display:block}.dw{perspective:1100px}
+.frame{position:relative;background:var(--trim);padding:clamp(7px,1.2vw,12px) clamp(7px,1.2vw,12px) 0;border-radius:999px 999px 0 0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.room{position:absolute;inset:clamp(7px,1.2vw,12px) clamp(7px,1.2vw,12px) 0;border-radius:999px 999px 0 0;background:radial-gradient(circle at 50% 70%,#fff4d8,#f2c27a 55%,#c98a45);overflow:hidden}
+.leaf{position:relative;z-index:1;aspect-ratio:1/2.05;border-radius:999px 999px 0 0;background:var(--c);overflow:hidden;
+  box-shadow:inset -14px 0 0 rgba(0,0,0,.12),inset 0 0 0 1px rgba(0,0,0,.15);transform-origin:left center;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.leaf::after{content:"";position:absolute;inset:50% 14% 8% 14%;border:2px solid rgba(0,0,0,.14);border-radius:6px;box-shadow:0 -1px 0 rgba(255,255,255,.18)}
+.win{position:absolute;left:16%;right:16%;top:8%;height:30%;border-radius:999px 999px 6px 6px;background:var(--w);border:4px solid rgba(0,0,0,.2);overflow:hidden}
+.win svg{width:120%;height:120%;margin:-10%;display:block}
+.win g{transition:transform .25s ease-out}
+.knob{position:absolute;right:11%;top:60%;width:clamp(10px,1.5vw,15px);aspect-ratio:1;border-radius:50%;background:#e4c27a;box-shadow:inset -2px -2px 0 #a8823d,0 2px 3px rgba(0,0,0,.3)}
+.plate{position:absolute;left:50%;top:41%;transform:translateX(-50%);background:#ecd59e;color:#2f230d;font:800 clamp(15px,1.9vw,20px)/1.15 "Nunito Sans",sans-serif;padding:7px 10px;border-radius:5px;box-shadow:inset 0 -2px 0 #b99a55,0 2px 4px rgba(0,0,0,.25);width:max-content;max-width:88%;text-align:center}
+a.door:hover .leaf,a.door:focus-visible .leaf{transform:rotateY(-22deg)}
+a.door.open .leaf{transform:rotateY(-100deg);transition-duration:.7s}
+a.door:focus-visible{outline:none}
+a.door:focus-visible .frame{outline:4px solid #d08a2c;outline-offset:6px}
+.step{height:14px;background:var(--trim);margin:0 -6%;border-radius:3px 3px 0 0;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.door h2{font:600 clamp(22px,2.6vw,30px)/1.15 Fraunces,Georgia,serif;margin:18px 0 6px}
+.door .d{display:block;color:var(--soft);font-size:clamp(17px,1.8vw,19px);line-height:1.4}
+.door.soon{cursor:default}
+.soon .leaf{background:repeating-linear-gradient(90deg,var(--c) 0 22%,rgba(0,0,0,.07) 22% 23%)}
+.floor{height:clamp(60px,10vw,110px);background:repeating-linear-gradient(90deg,var(--floor) 0 120px,var(--floor2) 120px 122px);border-top:10px solid var(--floor2);margin-top:-1px}
+footer{background:var(--floor2);color:#f0e4d0;text-align:center;font-size:16px;padding:16px}
+/* walk-through: the screen fills with the next site's colour */
+.veil{position:fixed;inset:0;z-index:20;pointer-events:none;background:var(--to,#20303c);clip-path:circle(0 at var(--vx,50%) var(--vy,50%));transition:clip-path .65s cubic-bezier(.6,0,.3,1) .25s}
+.veil.on{clip-path:circle(150% at var(--vx,50%) var(--vy,50%))}
+
+/* phones: one door per row so the words can be big */
+@media(max-width:600px){
+  .doors{grid-template-columns:minmax(0,1fr);gap:26px;max-width:460px}
+  .door{width:100%;display:grid;grid-template-columns:118px minmax(0,1fr);gap:20px;align-items:end;text-align:left}
+  .door h2{font-size:25px;margin:0 0 6px}
+  .door .d{font-size:18px}
+  .door .tx{padding-bottom:22px}
+  .plate{font-size:14px;padding:5px 7px}
+  .leaf::after{inset:52% 14% 8% 14%}
+  .hall{margin-top:32px}
+  .floor{height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lamp,.lamp .bulb,.door{animation:none}
+  .leaf,.win g,.veil{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="veil" id="veil"></div>
+<header class="band">
+  <svg class="lamp" viewBox="0 0 74 74" aria-hidden="true">
+    <rect x="34" y="0" width="6" height="16" fill="#5b4a38"/>
+    <path d="M17 32 L37 13 L57 32Z" fill="#3e3226"/>
+    <rect class="bulb" x="22" y="32" width="30" height="30" rx="3" fill="#ffd98f" stroke="#3e3226" stroke-width="4"/>
+    <path d="M37 32 V62 M22 47 H52" stroke="#3e3226" stroke-width="2"/>
+    <rect x="19" y="62" width="36" height="6" rx="2" fill="#3e3226"/>
+  </svg>
+  <h1>Come on in</h1>
+  <p>Pick a door. Each one opens a little site of its own.</p>
+</header>
+
+<main class="hall">
+  <div class="doors band">
+    <a class="door" href="basecamparchives/" style="--i:0" data-to="#20303c">
+      <span class="dw"><span class="frame"><span class="room"></span><span class="leaf" style="--c:#3f7a3a;--w:#f3d6a6">
+        <span class="win"><svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g data-d=".2"><rect x="-20" y="-20" width="140" height="120" fill="#f2cf98"/><circle cx="70" cy="30" r="10" fill="#fff1d2"/></g>
+          <g data-d=".6"><path d="M-20 62 L25 30 L40 45 L60 20 L85 48 L120 34 V100 H-20Z" fill="#20303c"/><path d="M60 20 L66 27 L60 25 L55 26Z" fill="#f3f1ec"/></g>
+          <g data-d="1.2"><path d="M-20 100 V70 L10 56 L18 66 L26 54 L34 66 L44 60 V100Z" fill="#2f5a2c"/></g></svg></span>
+        <span class="plate">Basecamp</span><span class="knob"></span></span></span>
+      <span class="step" style="display:block"></span></span>
+      <div class="tx"><h2>Basecamp Archives</h2><span class="d">Our trips and memories</span></div>
+    </a>
+    <a class="door" href="shiftsync/" style="--i:1" data-to="#efe7dc">
+      <span class="dw"><span class="frame"><span class="room"></span><span class="leaf" style="--c:#b9533a;--w:#fbf7f2">
+        <span class="win"><svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g data-d=".2"><rect x="-20" y="-20" width="140" height="120" fill="#fbf7f2"/><rect x="-20" y="-20" width="140" height="38" fill="#c4563b"/></g>
+          <g data-d=".8" fill="#eadfd3"><rect x="10" y="26" width="16" height="12"/><rect x="32" y="26" width="16" height="12"/><rect x="54" y="26" width="16" height="12" fill="#c4563b"/><rect x="76" y="26" width="16" height="12"/>
+          <rect x="10" y="44" width="16" height="12"/><rect x="32" y="44" width="16" height="12"/><rect x="54" y="44" width="16" height="12"/><rect x="76" y="44" width="16" height="12"/>
+          <rect x="10" y="62" width="16" height="12"/><rect x="32" y="62" width="16" height="12"/></g></svg></span>
+        <span class="plate">Shift Sync</span><span class="knob"></span></span></span>
+      <span class="step" style="display:block"></span></span>
+      <div class="tx"><h2>Shift Sync</h2><span class="d">The work schedule</span></div>
+    </a>
+    <div class="door soon" style="--i:2">
+      <span class="dw"><span class="frame"><span class="room"></span><span class="leaf" style="--c:#c9a46a;--w:#5a4a3a">
+        <span class="win"><svg viewBox="0 0 100 80" aria-hidden="true"><rect x="-20" y="-20" width="140" height="120" fill="#4a3d31"/>
+          <g data-d=".8" fill="#f3dda5"><circle cx="20" cy="20" r="2"/><circle cx="62" cy="14" r="1.5"/><circle cx="80" cy="40" r="2"/><circle cx="40" cy="52" r="1.5"/><circle cx="30" cy="38" r="1.2"/></g></svg></span>
+        <span class="plate">Coming soon</span><span class="knob"></span></span></span>
+      <span class="step" style="display:block"></span></span>
+      <div class="tx"><h2>Next door</h2><span class="d">Room for whatever comes next</span></div>
+    </div>
+  </div>
+  <div class="floor"></div>
+</main>
+<footer>Made for family.</footer>
+
+<script>
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+const layers = [...document.querySelectorAll('.win g[data-d]')];
+let raf = 0, px = .5, py = .3;
+
+// pointer: move the porch light and shift each window's little scene
+function paint() {
+  raf = 0;
+  root.style.setProperty('--mx', px * 100 + '%');
+  root.style.setProperty('--my', py * 100 + '%');
+  if (still) return;
+  for (const g of layers) {
+    const d = +g.dataset.d;
+    g.style.transform = `translate(${(px - .5) * -14 * d}px, ${(py - .5) * -8 * d}px)`;
+  }
+}
+addEventListener('pointermove', e => {
+  px = e.clientX / innerWidth; py = e.clientY / innerHeight;
+  if (!raf) raf = requestAnimationFrame(paint);
+}, {passive: true});
+
+// clicking a door: it swings open, then the next site's colour pours out of it
+const veil = document.getElementById('veil');
+for (const a of document.querySelectorAll('a.door')) {
+  a.addEventListener('click', e => {
+    if (still || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const r = a.querySelector('.frame').getBoundingClientRect();
+    veil.style.setProperty('--vx', r.left + r.width / 2 + 'px');
+    veil.style.setProperty('--vy', r.top + r.height * .6 + 'px');
+    veil.style.setProperty('--to', a.dataset.to);
+    a.classList.add('open');
+    veil.classList.add('on');
+    setTimeout(() => location.href = a.href, 900);
+  });
+}
+// coming back with the Back button: close the door again
+addEventListener('pageshow', () => {
+  veil.classList.remove('on');
+  document.querySelectorAll('.door.open').forEach(d => d.classList.remove('open'));
+});
+}
+</script>
+</body>
+</html>

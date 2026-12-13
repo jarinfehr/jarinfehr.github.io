@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basecamp Archives</title>
+<meta name="claude:search" content="A family travel and camping journal called Basecamp Archives. Each trip is a numbered basecamp with its own page of stories, field notes and photos, plus a map of Alberta showing where every trip happened. Illustrated mountain and lake scenes in slate, cream, tan and forest green, like a field journal or scrapbook.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23daab75%22%2F%3E%3Cpath%20d%3D%22M5%2025L16%208L27%2025Z%22%20fill%3D%22%2320303c%22%2F%3E%3Cpath%20d%3D%22M16%2014L12%2025H20Z%22%20fill%3D%22%23daab75%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#20303c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Basecamp Archives">
+<meta property="og:description" content="Adventures worth archiving: our trips, stories and photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<nav class="nav">
+  <a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#daab75"/><path d="M6 26L17 9L28 26Z" fill="#20303c"/><path d="M17 15L13 26H21Z" fill="#daab75"/></svg>Basecamp<span class="bx"> Archives</span></a>
+  <a class="l" href="#archives">Archives</a>
+  <a class="l" href="#map-band">Map</a>
+  <a class="l" href="../"><span class="hm">← </span>Home</a>
+  <div class="trailbar"><i id="trail"></i><svg id="hiker" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="5" r="3" fill="#daab75"/><rect x="7" y="8" width="5" height="8" rx="2" fill="#4e8f45"/><path d="M11 9h4l1 7h-5Z" fill="#daab75"/><g class="legs" stroke="#daab75" stroke-width="2.4" stroke-linecap="round"><path d="M12.5 16l-3 8M14.5 16l3 8"/></g></svg></div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="card">
+    <h1>Adventures worth archiving</h1>
+    <p>Camping trips, road trips and everything in between, kept here to look back on.</p>
+  </div>
+</header>
+
+<section class="band start" id="start"></section>
+
+<section class="band" id="archives">
+  <div class="wrap">
+    <div class="head"><h2>The archives</h2><p id="count"></p></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band mapband" id="map-band" style="background:var(--card);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div id="map" class="rv mapw"></div>
+    <div><div class="head" style="margin-bottom:18px"><h2>Where we've been</h2></div><ol class="pins" id="pins"></ol></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span></span><a href="../">Back to home</a></div></footer>
+
+<script src="trips.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

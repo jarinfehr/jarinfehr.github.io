@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong door</title>
+<meta name="claude:search" content="A friendly not-found page for a personal site: a locked painted door in a warm hallway, a short note that this door doesn't open, and a big button back to the home page where the real doors are. The padlock jiggles gently.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#e8dcc8,#25211d);--ink:light-dark(#2a241e,#efe6d8);--soft:light-dark(#5e5142,#c4b6a2);--trim:light-dark(#f6efe3,#3a332c);--floor:light-dark(#7e5c3e,#3a2b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--wall);color:var(--ink);font:18px/1.55 "Nunito Sans",system-ui,sans-serif;display:flex;flex-direction:column;text-align:center}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px 0}
+.door{width:min(200px,46vw);aspect-ratio:1/2;background:#6d5a8f;border-radius:999px 999px 0 0;border:10px solid var(--trim);border-bottom:0;position:relative;box-shadow:inset -14px 0 0 rgba(0,0,0,.14)}
+.lock{position:absolute;right:16%;top:52%;width:34px;animation:jig 2.8s ease-in-out infinite;transform-origin:50% 0}
+@keyframes jig{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(12deg)}88%{transform:rotate(-10deg)}92%{transform:rotate(6deg)}}
+.floor{height:60px;background:var(--floor);width:100%}
+h1{font:600 clamp(36px,7vw,52px)/1.05 Fraunces,Georgia,serif;margin:28px 0 10px}
+p{color:var(--soft);margin:0 0 24px;max-width:34ch}
+a{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:999px;background:#3f7a3a;color:#fff;font-weight:700;font-size:19px;text-decoration:none;margin-bottom:40px}
+a:focus-visible{outline:4px solid #e4c27a;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.lock{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="door"><svg class="lock" viewBox="0 0 34 40" aria-hidden="true"><path d="M9 16V11a8 8 0 0 1 16 0v5" fill="none" stroke="#c9a14f" stroke-width="5"/><rect x="3" y="15" width="28" height="23" rx="5" fill="#e4c27a"/><circle cx="17" cy="25" r="3.4" fill="#5b4a20"/><rect x="15.4" y="26" width="3.2" height="7" rx="1.6" fill="#5b4a20"/></svg></div>
+  <h1>Wrong door</h1>
+  <p>This one doesn't open. The link may be old or have a typo.</p>
+  <a href="/">Back to the hallway</a>
+</main>
+<div class="floor"></div>
+</body>
+</html>
