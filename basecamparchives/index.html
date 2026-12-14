@@ -42,16 +42,19 @@
   </div>
 </section>
 
-<section class="band mapband" id="map-band" style="background:var(--card);border-block:1px solid var(--line)">
+<section class="band globeband" id="map-band">
   <div class="wrap">
-    <div id="map" class="rv mapw"></div>
-    <div><div class="head" style="margin-bottom:18px"><h2>Where we've been</h2></div><ol class="pins" id="pins"></ol></div>
+    <div class="head"><h2>Where we've been</h2><p>Spin the globe and tap a pin to open that trip. Pick a place to zoom in on it.</p></div>
+    <div class="regions" id="regions" role="group" aria-label="Show trips in"></div>
+    <div class="globe" id="globe"><div class="globe-msg">Loading the map…</div></div>
+    <ol class="pins" id="pins"></ol>
   </div>
 </section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span></span><a href="../">Back to home</a></div></footer>
 
 <script src="trips.js"></script>
+<script src="globe.js"></script>
 <script src="app.js"></script>
 <script src="admin.js"></script>
 </body>

@@ -87,45 +87,24 @@ Each phone opened the new link and allowed notifications. To add someone new lat
 
 ## Step 4: Add memories (anytime)
 
-**Add photos**
-1. Shrink them first. Phone photos are 3–6 MB each. Drop them into **squoosh.app** or **tinypng.com** and aim for about 1600px wide. The page loads faster and you stay well under GitHub's limits.
-2. In your `jarinfehr.github.io` repo, open `basecamparchives/photos/`, click **Add file → Upload files**, and upload into a folder named after the trip, for example `calgary`.
+Everything is done right on the site, from your phone or computer. No code to edit.
 
-**Add the words**
-1. Open `basecamparchives/trips.js` on GitHub and click the ✏️ pencil.
-2. Fill in `story`, `notes` and `photos` for the trip, like this:
+1. Open `https://jarinfehr.github.io/basecamparchives/` and tap **Admin** at the very bottom of the page.
+2. Type your admin passcode (the one you saved in Cloudflare as `ADMIN_PASSWORD`). You stay signed in on that device for 30 days.
+3. Tap **Edit archives** (or **Edit this trip** on a trip page). From there you can:
+   - **Add a trip**, or **edit**, **reorder** (↑ ↓) and **delete** trips.
+   - Fill in the name, Basecamp number, where, when, type of trip, summary, story and field notes.
+   - **Who went:** type a name and tap **Add**; tap **×** on a name to remove it.
+   - **Photos:** tap **+ Add photos** and pick them straight from your phone. They're shrunk automatically. Add captions, reorder them, tap **★** to choose the cover, or **✕** to remove one.
+   - **Pin on the map:** search for the place (for example "Jasper") and pick it from the list, or tap the map. The province or state and country fill in by themselves, and you can drag the pin to fine-tune it.
+   - **Archive heading:** change the big title and line at the top of the archive.
+4. Tap **Save**. Changes show for everyone right away.
 
-```js
-story: [
-  "First paragraph of what happened...",
-  "Second paragraph..."
-],
-notes: [
-  "Best meal: ...",
-  "Wilson's quote of the trip: ..."
-],
-photos: [
-  { src: "photos/calgary/tower.jpg", caption: "Top of the Calgary Tower" },
-  { src: "photos/calgary/dinner.jpg", caption: "" }
-],
-cover: "photos/calgary/tower.jpg",
-```
+**The globe.** The archive's "Where we've been" globe shows a pin for every trip with a place. There's a button for each province or state you've been to: tapping one flattens the map onto it and outlines its shape. Tapping a pin opens a little card that links to that trip.
 
-3. Click **Commit changes**. The site updates in about a minute.
+**Where it's stored.** Trips and photos live in your personal Cloudflare account (worker `basecamp-api`, storage `basecamp-archives`), free up to about 1 GB of photos. The passcode is the `ADMIN_PASSWORD` secret on that worker; change it there anytime under **Settings → Variables and Secrets**.
 
-**Who went** is a list of names you can change anytime:
-
-```js
-crew: ["Me", "Wilson"],                  // just the two of you
-crew: ["Me", "Wilson", "Mom", "Dad"],    // add people
-crew: [],                                // or leave it empty
-```
-
-Each name shows as a little badge with its first letter, on the trip card and the trip page.
-
-**New trip?** Copy a whole `{ ... }` block in `trips.js`, paste it at the end of the list (with a comma between blocks), and change the words. It shows up automatically on the archive home, in the cards and on the map. For the map pin, find the place on Google Maps, right-click it, and copy the two numbers into `lat` and `lon`.
-
-Watch the punctuation: every `"text"` needs both quote marks, and items in a list are separated by commas. If a page goes blank after an edit, a missing comma or quote is almost always the cause.
+**Forgot the passcode?** In Cloudflare, open the `basecamp-api` worker, go to **Settings → Variables and Secrets**, edit `ADMIN_PASSWORD`, type a new one and deploy.
 
 ## Privacy
 

@@ -6,7 +6,7 @@ const KEY = 'basecampAdmin';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WORDS = ['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const SCENES = [['lake', 'Lake and tent'], ['peaks', 'Mountains at night'], ['city', 'City skyline']];
-const px = lon => (lon + 120) * 23.6, py = lat => (60 - lat) * 40;
+const BM = window.BasecampMap;
 const round = n => Math.round(n * 1000) / 1000;
 
 let token = null;
@@ -16,6 +16,7 @@ let site = null;          // everything saved: { trips, hero }
 let draft = null;         // the trip being edited
 let isNew = false;
 let uploaded = [];        // photos uploaded while editing but not saved yet
+let pick = null;          // the map used to place this trip's pin
 const ui = document.createElement('div');
 ui.id = 'adm';
 document.body.append(ui);
@@ -28,7 +29,21 @@ async function call(path, opts = {}) {
   if (!r.ok) throw new Error(d.error || 'Something went wrong. Try again.');
   return d;
 }
-const save = () => call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}})});
+// keep only the outlines of places that still have trips
+function tidyRegions() {
+  const used = new Set(site.trips.map(BM.regionKey).filter(Boolean));
+  site.regions = Object.fromEntries(Object.entries(site.regions || {}).filter(([k]) => used.has(k)));
+}
+// look up the outline of any province or state that doesn't have one saved yet (one at a time, as the free lookup asks)
+async function fillRegions() {
+  site.regions = site.regions || {};
+  const todo = [...new Map(site.trips.filter(t => BM.regionKey(t) && !site.regions[BM.regionKey(t)]).map(t => [BM.regionKey(t), t])).values()];
+  for (const [n, t] of todo.entries()) {
+    if (n) await new Promise(r => setTimeout(r, 1100));
+    try { const o = await BM.outline(t.region, t.country); if (o) site.regions[BM.regionKey(t)] = o; } catch (e) {}
+  }
+}
+const save = async () => { await fillRegions(); tidyRegions(); return call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}, regions: site.regions})}); };
 const ours = src => typeof src === 'string' && src.startsWith(API + '/photo/');
 const dropPhoto = src => ours(src) ? call('/photo/' + src.split('/photo/')[1], {method: 'DELETE'}).catch(() => {}) : null;
 
@@ -143,13 +158,9 @@ function photoGrid() {
     </div></div>`).join('') : '<p class="adm-none">No photos yet.</p>';
 }
 
-function miniMap() {
-  const has = typeof draft.lat === 'number' && typeof draft.lon === 'number';
-  return `<svg class="adm-map" viewBox="-20 -20 296 500" aria-label="Click to place the pin">
-    <path d="M0 0H236V440H140L125 415L109 380L88 342L64 314L36 284L0 240Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${site.trips.filter(t => t !== draft.ref && typeof t.lat === 'number').map(t => `<circle cx="${px(t.lon)}" cy="${py(t.lat)}" r="6" fill="#8fa0ab"/>`).join('')}
-    ${has ? `<circle cx="${px(draft.lon)}" cy="${py(draft.lat)}" r="11" fill="#daab75" stroke="#20303c" stroke-width="3"/>` : ''}
-  </svg>`;
+function pinNote() {
+  const has = BM.has(draft);
+  return has ? `Pin at ${draft.lat}, ${draft.lon}` : 'No pin yet. Search for the place, or tap the map.';
 }
 
 function edit(i) {
@@ -188,11 +199,19 @@ function edit(i) {
         <label class="adm-upload">+ Add photos<input type="file" accept="image/*" multiple hidden></label>
         <p class="adm-up" hidden></p>
       </fieldset>
-      <fieldset><legend>Pin on the Alberta map</legend>
-        <div class="adm-mapwrap"><div class="adm-mapbox">${miniMap()}</div>
-          <div><p>Tap the map where this trip was. Tap again to move the pin.</p>
+      <fieldset><legend>Pin on the map</legend>
+        <div class="adm-add adm-find"><input name="find" type="search" placeholder="Search a place: Jasper, Kelowna, Banff…" autocomplete="off"><button type="button" data-a="find">Search</button></div>
+        <ul class="adm-results" hidden></ul>
+        <div class="adm-gmap"><div class="adm-gmsg">Loading the map…</div></div>
+        <p class="adm-pin">${pinNote()}</p>
+        <div class="adm-two">
+          <label>Province or state<input name="region" value="${esc(draft.region)}" placeholder="Alberta"><small>Fills in by itself. Used for the map's place buttons.</small></label>
+          <label>Country<input name="country" value="${esc(draft.country)}" placeholder="Canada"></label>
+        </div>
+        <details class="adm-more"><summary>Exact coordinates</summary>
           <div class="adm-two"><label>Latitude<input name="lat" inputmode="decimal" value="${draft.lat ?? ''}"></label><label>Longitude<input name="lon" inputmode="decimal" value="${draft.lon ?? ''}"></label></div>
-          <button type="button" data-a="pin-x">No pin for this trip</button></div></div>
+        </details>
+        <button type="button" data-a="pin-x">No pin for this trip</button>
       </fieldset>
       <p class="adm-err" hidden></p>
       <p class="adm-busy" hidden></p>
@@ -210,6 +229,7 @@ function readForm(coords = true) {
   draft.notes = f.elements.notes.value.split('\n').map(s => s.trim()).filter(Boolean);
   ui.querySelectorAll('[data-cap]').forEach(el => { draft.photos[+el.dataset.cap].caption = el.value.trim(); });
   if (!coords) return;
+  draft.region = v('region'); draft.country = v('country');
   const lat = parseFloat(v('lat')), lon = parseFloat(v('lon'));
   if (isFinite(lat) && isFinite(lon)) { draft.lat = lat; draft.lon = lon; } else { delete draft.lat; delete draft.lon; }
 }
@@ -219,23 +239,63 @@ function redraw(part) {
   if (part === 'crew') ui.querySelector('.adm-chips').innerHTML = crewChips();
   if (part === 'photos') ui.querySelector('.adm-phs').innerHTML = photoGrid();
   if (part === 'map') {
-    ui.querySelector('.adm-mapbox').innerHTML = miniMap();
     const f = ui.querySelector('.adm-form');
     f.elements.lat.value = draft.lat ?? ''; f.elements.lon.value = draft.lon ?? '';
-    wireMap();
+    f.elements.region.value = draft.region || ''; f.elements.country.value = draft.country || '';
+    ui.querySelector('.adm-pin').textContent = pinNote();
+    if (pick) pick.pin();
   }
 }
 
-function wireMap() {
-  const svg = ui.querySelector('.adm-map');
-  svg.addEventListener('click', e => {
-    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-    const q = p.matrixTransform(svg.getScreenCTM().inverse());
-    if (q.x < 0 || q.x > 236 || q.y < 0 || q.y > 440) return;
-    readForm();
-    draft.lon = round(q.x / 23.6 - 120); draft.lat = round(60 - q.y / 40);
-    redraw('map');
-  });
+// put the pin somewhere, then fill in the province/state and country for it
+async function placeAt(lat, lon, info) {
+  readForm();
+  draft.lat = round(lat); draft.lon = round(lon);
+  if (info) Object.assign(draft, {region: info.region, country: info.country});
+  redraw('map');
+  if (!info) {
+    try {
+      const r = await BM.reverse(draft.lat, draft.lon);
+      if (draft && draft.lat === round(lat) && draft.lon === round(lon)) { readForm(); Object.assign(draft, {region: r.region, country: r.country}); redraw('map'); }
+    } catch (e) {}
+  }
+}
+
+async function wireMap() {
+  pick = null;
+  const box = ui.querySelector('.adm-gmap');
+  try { await BM.load(); } catch (x) { box.innerHTML = '<div class="adm-gmsg">The map could not load. You can still type the coordinates under "Exact coordinates".</div>'; return; }
+  if (!box.isConnected) return;
+  box.innerHTML = '';
+  const map = new maplibregl.Map({container: box, style: BM.styleUrl(), center: BM.has(draft) ? [draft.lon, draft.lat] : [-114, 51], zoom: BM.has(draft) ? 6 : 3.5, attributionControl: {compact: true}, maxPitch: 0});
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  map.on('style.load', () => BM.tint(map));
+  const others = site.trips.filter(t => t !== draft.ref && BM.has(t));
+  others.forEach(t => { const d = document.createElement('div'); d.className = 'adm-other'; d.title = t.title; new maplibregl.Marker({element: d}).setLngLat([t.lon, t.lat]).addTo(map); });
+  const dot = document.createElement('div'); dot.className = 'adm-dot';
+  const marker = new maplibregl.Marker({element: dot, draggable: true, anchor: 'center'});
+  marker.on('dragend', () => { const p = marker.getLngLat(); placeAt(p.lat, p.lng); });
+  map.on('click', e => placeAt(e.lngLat.lat, e.lngLat.lng));
+  pick = {
+    map,
+    pin(fly) {
+      if (BM.has(draft)) { marker.setLngLat([draft.lon, draft.lat]).addTo(map); if (fly) map.flyTo({center: [draft.lon, draft.lat], zoom: Math.max(map.getZoom(), 7)}); }
+      else marker.remove();
+    },
+  };
+  pick.pin();
+}
+
+async function find() {
+  const f = ui.querySelector('.adm-form'), out = ui.querySelector('.adm-results');
+  const q = f.elements.find.value.trim();
+  if (!q) return;
+  out.hidden = false; out.innerHTML = '<li class="adm-gmsg">Searching…</li>';
+  try {
+    const res = await BM.search(q);
+    out.innerHTML = res.length ? res.map((r, i) => `<li><button type="button" data-a="found" data-i="${i}"><strong>${esc(r.name)}</strong><span>${esc(r.label)}</span></button></li>`).join('') : '<li class="adm-gmsg">Nothing found. Try a nearby town, or tap the map.</li>';
+    out._res = res;
+  } catch (x) { out.innerHTML = `<li class="adm-gmsg">${esc(x.message)}</li>`; }
 }
 
 function wireForm() {
@@ -243,7 +303,8 @@ function wireForm() {
   const f = ui.querySelector('.adm-form');
   f.addEventListener('submit', e => e.preventDefault());
   f.elements.who.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCrew(); } });
-  ['lat', 'lon'].forEach(n => f.elements[n].addEventListener('change', () => { readForm(); redraw('map'); }));
+  ['lat', 'lon'].forEach(n => f.elements[n].addEventListener('change', () => { readForm(); redraw('map'); if (pick) pick.pin(true); }));
+  f.elements.find.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); find(); } });
   ui.querySelector('.adm-upload input').addEventListener('change', async e => {
     const files = [...e.target.files];
     e.target.value = '';
@@ -368,6 +429,13 @@ ui.addEventListener('click', e => {
   if (a === 'ph-left' || a === 'ph-right') { readForm(); const p = draft.photos, j = a === 'ph-left' ? i - 1 : i + 1; [p[i], p[j]] = [p[j], p[i]]; redraw('photos'); }
   if (a === 'ph-del') { readForm(); const [p] = draft.photos.splice(i, 1); if (draft.cover === p.src) draft.cover = draft.photos[0] ? draft.photos[0].src : ''; redraw('photos'); }
   if (a === 'pin-x') { readForm(); delete draft.lat; delete draft.lon; redraw('map'); }
+  if (a === 'find') find();
+  if (a === 'found') {
+    const out = ui.querySelector('.adm-results'), r = out._res[i];
+    out.hidden = true;
+    placeAt(r.lat, r.lon, r).then(() => pick && pick.pin(true));
+    if (!ui.querySelector('.adm-form').elements.place.value.trim()) ui.querySelector('.adm-form').elements.place.value = r.name + (r.region ? ', ' + r.region : '');
+  }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && ui.classList.contains('on')) draft ? cancelEdit() : close(); });
 
@@ -391,6 +459,7 @@ function bar() {
 addEventListener('basecamp-ready', () => {
   site = JSON.parse(JSON.stringify(window.BASECAMP));
   site.trips = site.trips || [];
+  site.regions = site.regions || {};
   const foot = document.querySelector('footer .wrap');
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'adm-open'; btn.textContent = 'Admin';

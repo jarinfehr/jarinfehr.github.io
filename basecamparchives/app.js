@@ -70,21 +70,6 @@ function scene(kind) {
 
 const pic = t => t.cover ? `<img src="${esc(t.cover)}" alt="">` : scene(t.scene);
 
-/* ---------- Alberta map ---------- */
-const px = lon => (lon + 120) * 23.6, py = lat => (60 - lat) * 40;
-function map(list) {
-  const pts = list.filter(t => typeof t.lat === 'number').map((t, i) => ({t, i, x: px(t.lon), y: py(t.lat)}));
-  const trail = pts.map(p => `${p.x},${p.y}`).join(' ');
-  return `<svg class="map" viewBox="-20 -20 296 500" role="img" aria-label="Map of Alberta with trip locations">
-  <path d="M0 240L36 284L64 314L88 342L109 380L125 415L140 440H164L146 410L128 372L106 336L80 304L52 270L14 236Z" fill="#41596b" opacity=".25"/>
-  <path class="edge" pathLength="1" d="M0 0H236V440H140L125 415L109 380L88 342L64 314L36 284L0 240Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-  <text class="lbl" x="118" y="120" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="28" font-weight="700" fill="var(--soft)">Alberta</text>
-  ${pts.length > 1 ? `<polyline class="path" pathLength="1" points="${trail}" fill="none" stroke="#daab75" stroke-width="3" stroke-linecap="round"/>` : ''}
-  ${pts.map(p => `<a href="${link(p.t)}"><g class="pin" style="--i:${p.i}"><circle cx="${p.x}" cy="${p.y}" r="11" fill="#daab75" stroke="#20303c" stroke-width="3"/>
-    <text x="${p.x + 18}" y="${p.y + 6}" font-size="17" font-weight="700" fill="var(--ink)">${esc(p.t.title)}</text></g></a>`).join('')}
-  </svg>`;
-}
-
 /* ---------- archive home ---------- */
 function home(site) {
   $('hero').insertAdjacentHTML('afterbegin', scene('peaks'));
@@ -105,9 +90,8 @@ function home(site) {
     <div class="tx"><div class="n">Basecamp ${esc(t.number)} · ${esc(t.when)}</div>
       <h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${badges(t)}<div class="go">Read the archive <span>→</span></div></div></a>`).join('');
   $('count').textContent = `${T.length} ${T.length === 1 ? 'trip' : 'trips'} so far, and counting.`;
-  $('map').innerHTML = map(T);
-  $('pins').innerHTML = T.map((t, i) => `<li class="rv" style="--i:${i}"><a href="${link(t)}">
-    <b>${i + 1}</b><div><strong>${esc(t.title)}</strong><span>${esc(t.place)}</span></div></a></li>`).join('');
+  if (window.BasecampMap) BasecampMap.globe({el: $('globe'), chips: $('regions'), list: $('pins'), trips: T, regions: site.regions, link, esc,
+    cover: t => t.cover ? `<img src="${esc(t.cover)}" alt="">` : scene(t.scene)});
 }
 
 /* ---------- single trip ---------- */

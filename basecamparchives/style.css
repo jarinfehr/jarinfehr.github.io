@@ -54,9 +54,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--tan);outline-offset
 .trip p{margin:0;color:var(--soft)}
 .trip .go{margin-top:12px;font-weight:700;font-size:15px}
 
-/* map */
-.mapband .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
-.map{width:100%;max-width:320px;height:auto}
+/* places list under the globe */
 .pins{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .pins a{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:4px;text-decoration:none}
 .pins b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--tan);color:var(--slate);font-size:14px}
@@ -94,9 +92,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--cream)}
 
 @media(max-width:760px){
-  .start .wrap,.mapband .wrap,.story{grid-template-columns:minmax(0,1fr)}
+  .start .wrap,.story{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .map{margin:0 auto}
 }
 @media(prefers-reduced-motion:reduce){.trip{transition:none}.trip:hover{transform:none}}
 
@@ -140,14 +137,6 @@ footer a{color:var(--cream)}
 .js .hero .card .meta{animation-delay:0s}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
 
-/* map draws itself in */
-.edge{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.8s ease}
-.path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s ease 1.4s}
-.pin{transition:opacity .4s,transform .6s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(1.2s + var(--i) * .25s)}
-.js .mapw:not(.in) .edge,.js .mapw:not(.in) .path{stroke-dashoffset:1}
-.js .mapw:not(.in) .pin{opacity:0;transform:translateY(-34px)}
-.js .mapw.rv{transform:none}
-.pin:hover circle{fill:#e8bf8e}
 
 /* phones */
 @media(max-width:560px){
@@ -177,3 +166,33 @@ footer a{color:var(--cream)}
 .who{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:700;color:var(--ink)}
 .who b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px}
 .facts .crew{margin-top:4px}
+
+/* globe of trips */
+.globeband{background:var(--card);border-block:1px solid var(--line)}
+.regions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.regions button{font:inherit;font-weight:700;font-size:17px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:background .2s,color .2s,transform .2s}
+.regions button span{font-size:14px;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--line);padding:0 6px}
+.regions button:hover{transform:translateY(-2px)}
+.regions button[aria-pressed=true]{background:var(--tan);color:var(--slate);border-color:var(--tan)}
+.regions button[aria-pressed=true] span{background:var(--slate);color:var(--cream)}
+.globe{position:relative;height:clamp(380px,68vh,640px);border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2b4252,#141e26 70%);margin-bottom:24px}
+.globe-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd8de;font-size:17px}
+.globeband .pins{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pins .none{color:var(--soft)}
+.gpin{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--tan);border:3px solid var(--slate);box-shadow:0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center;color:var(--slate);font:700 14px "Nunito Sans",system-ui,sans-serif;animation:gpin-drop .7s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+.gpin span{transition:transform .2s}
+.gpin:hover,.gpin:focus-visible{background:#f0c993;outline:3px solid var(--cream)}
+.gpin[hidden]{display:none}
+@keyframes gpin-drop{from{opacity:0;transform:translateY(-40px)}}
+.globe .maplibregl-popup-content{padding:0;border-radius:6px;overflow:hidden;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.globe .maplibregl-popup-close-button{font-size:22px;width:36px;height:36px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:1}
+.globe .maplibregl-popup-tip{border-top-color:var(--card);border-bottom-color:var(--card)}
+.gpop{display:block;text-decoration:none;color:var(--ink);width:270px}
+.gpic{aspect-ratio:16/9;overflow:hidden;background:var(--slate)}
+.gpic svg,.gpic img{width:100%;height:100%;object-fit:cover;display:block}
+.gtx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;font-family:"Nunito Sans",system-ui,sans-serif}
+.gtx small{color:var(--soft);font-size:13px;font-weight:700}
+.gtx strong{font:700 21px/1.15 "Playfair Display",Georgia,serif}
+.gtx span{color:#b5844f;font-weight:700;font-size:15px}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media (prefers-reduced-motion:reduce){.gpin{animation:none}.regions button:hover{transform:none}}

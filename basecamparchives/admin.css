@@ -64,9 +64,6 @@
 .adm-panel .adm-upload{all:unset;cursor:pointer;align-self:flex-start;font-weight:700;padding:11px 18px;border-radius:999px;background:var(--slate);color:var(--cream)}
 .adm-panel .adm-upload:hover,.adm-panel .adm-upload:focus-within{background:#2d4354}
 
-.adm-mapwrap{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:18px;align-items:start}
-.adm-mapwrap p{margin:0 0 12px}
-.adm-map{width:100%;cursor:crosshair;display:block}
 
 .adm-bar{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;background:var(--slate);color:var(--cream);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:700;animation:adm-rise .3s ease}
 .adm-bar button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--tan);color:var(--slate);cursor:pointer}
@@ -79,8 +76,26 @@
   .adm-back{padding:0}
   .adm-panel{border-radius:0;min-height:100%}
   .adm-panel>header,.adm-panel>footer{border-radius:0}
-  .adm-two,.adm-mapwrap{grid-template-columns:1fr}
-  .adm-mapbox{max-width:200px}
+  .adm-two{grid-template-columns:1fr}
+  .adm-gmap{height:300px}
   .adm-bar{left:12px;right:12px;bottom:12px;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.adm-back,.adm-panel,.adm-bar,.adm-toast{animation:none}}
+
+/* place search and map picker */
+.adm-find{margin-bottom:10px}
+.adm-results{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-height:260px;overflow-y:auto}
+.adm-results li+li{border-top:1px solid var(--line)}
+.adm-results button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 14px;cursor:pointer}
+.adm-results button:hover,.adm-results button:focus-visible{background:var(--bg)}
+.adm-results strong{display:block;font-size:17px}
+.adm-results span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.adm-results .adm-gmsg{position:static;padding:12px 14px;color:var(--soft)}
+.adm-gmap{position:relative;height:340px;border-radius:6px;overflow:hidden;background:#1d2a34;cursor:crosshair;margin-bottom:10px}
+.adm-gmap .maplibregl-canvas-container{cursor:crosshair}
+.adm-gmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#cfd8de}
+.adm-pin{margin:0 0 12px;font-weight:700}
+.adm-dot{width:26px;height:26px;border-radius:50%;background:#daab75;border:3px solid #20303c;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:grab}
+.adm-other{width:12px;height:12px;border-radius:50%;background:#8fa0ab;border:2px solid #fff}
+.adm-more{margin:4px 0 12px}
+.adm-more summary{cursor:pointer;color:var(--soft);font-weight:700}
