@@ -202,3 +202,16 @@ footer a{color:var(--cream)}
 .gtx span{color:#b5844f;font-weight:700;font-size:15px}
 .maplibregl-ctrl-attrib{font-size:11px}
 @media (prefers-reduced-motion:reduce){.gpin{animation:none}.regions button:hover{transform:none}}
+
+/* full screen globe */
+.globe.full{position:fixed;inset:0;z-index:1000;height:100vh;height:100dvh;border-radius:0;margin:0}
+html.globe-full,html.globe-full body{overflow:hidden}
+html.globe-full .adm-bar{display:none}
+.globe .bc-full button{width:44px;height:44px;display:grid;place-items:center;color:var(--slate)}
+/* map view buttons */
+.bc-views{display:flex;gap:4px;padding:4px;margin:0 0 10px 10px!important;border-radius:999px;background:rgba(15,23,29,.82);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.bc-views button{font:700 15px "Nunito Sans",system-ui,sans-serif;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--cream);cursor:pointer}
+.bc-views button:hover{background:rgba(218,171,117,.2)}
+.bc-views button[aria-pressed=true]{background:var(--tan);color:var(--slate)}
+.globe .maplibregl-ctrl-bottom-left{z-index:4}
+@media (max-width:520px){.bc-views button{font-size:14px;padding:0 10px;min-height:36px}.globe .maplibregl-ctrl-attrib{max-width:calc(100% - 20px)}.globe .maplibregl-ctrl-bottom-left{bottom:34px}}

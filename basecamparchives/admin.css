@@ -99,3 +99,6 @@
 .adm-other{width:12px;height:12px;border-radius:50%;background:#8fa0ab;border:2px solid #fff}
 .adm-more{margin:4px 0 12px}
 .adm-more summary{cursor:pointer;color:var(--soft);font-weight:700}
+.adm-gmap .bc-views{display:flex;gap:4px;padding:4px;margin:0 0 10px 10px;border-radius:999px;background:rgba(15,23,29,.82)}
+.adm-gmap .bc-views button{font:700 14px "Nunito Sans",system-ui,sans-serif;min-height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#f3f1ec;cursor:pointer}
+.adm-gmap .bc-views button[aria-pressed=true]{background:#daab75;color:#20303c}

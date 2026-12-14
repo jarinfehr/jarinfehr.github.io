@@ -255,6 +255,8 @@ async function wireMap() {
   box.innerHTML = '';
   const map = new maplibregl.Map({container: box, style: BM.style(), center: BM.has(draft) ? [draft.lon, draft.lat] : [-114, 51], zoom: BM.has(draft) ? 6 : 3.5, attributionControl: {compact: true}, maxPitch: 0});
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  map.addControl(BM.viewControl(), 'bottom-left');
+  map.on('style.load', () => { BM.addViews(map); BM.setView(map, BM.savedView()); });
   const others = site.trips.filter(t => t !== draft.ref && BM.has(t));
   others.forEach(t => { const d = document.createElement('div'); d.className = 'adm-other'; d.title = t.title; new maplibregl.Marker({element: d}).setLngLat([t.lon, t.lat]).addTo(map); });
   const dot = document.createElement('div'); dot.className = 'adm-dot';

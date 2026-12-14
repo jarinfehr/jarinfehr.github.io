@@ -56,6 +56,82 @@ function style() {
   };
 }
 
+/* ---------- map views: Basecamp (painted), Outdoors (topo) and Satellite ---------- */
+const VIEWS = [['basecamp', 'Basecamp'], ['outdoors', 'Outdoors'], ['satellite', 'Satellite']];
+const VIEW_KEY = 'basecampMapView';
+const LABELS = ['label-town', 'label-city', 'label-state', 'label-country'];
+function addViews(map, overlay) {
+  map.addSource('topo', {type: 'raster', tileSize: 256, maxzoom: 17, tiles: ['a', 'b', 'c'].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`), attribution: 'Outdoors: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
+  map.addSource('sat', {type: 'raster', tileSize: 256, maxzoom: 15, tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2021_3857/default/g/{z}/{y}/{x}.jpg'], attribution: 'Satellite: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX (contains modified Copernicus Sentinel data 2021)'});
+  // the topo map has its own labels, so it goes over everything except our pins and shapes
+  map.addLayer({id: 'view-topo', type: 'raster', source: 'topo', layout: {visibility: 'none'}}, overlay && map.getLayer(overlay) ? overlay : undefined);
+  // satellite photos go under the borders and place names
+  map.addLayer({id: 'view-sat', type: 'raster', source: 'sat', layout: {visibility: 'none'}}, 'border-province');
+}
+function setView(map, v) {
+  map.setLayoutProperty('view-topo', 'visibility', v === 'outdoors' ? 'visible' : 'none');
+  map.setLayoutProperty('view-sat', 'visibility', v === 'satellite' ? 'visible' : 'none');
+  const sat = v === 'satellite';
+  for (const l of LABELS) {
+    map.setPaintProperty(l, 'text-halo-color', sat ? 'rgba(15,23,29,.85)' : 'rgba(239,233,221,.9)');
+    map.setPaintProperty(l, 'text-color', sat ? (l === 'label-state' ? C.tan : C.land) : (l === 'label-state' ? C.tanDark : l === 'label-town' ? C.soft : C.label));
+  }
+  map.setPaintProperty('border-province', 'line-color', sat ? C.tan : C.province);
+  map.setPaintProperty('border-country', 'line-color', sat ? C.land : C.country);
+  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+  foldCredits(map);
+}
+// keep the map credits folded behind their ⓘ button so they don't cover the view buttons
+const foldCredits = map => setTimeout(() => { const a = map.getContainer().querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 60);
+const savedView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.some(([k]) => k === v) ? v : 'basecamp'; } catch (e) { return 'basecamp'; } };
+// the row of view buttons, in the bottom-left corner of a map
+function viewControl(onPick) {
+  return {
+    onAdd(map) {
+      const d = document.createElement('div');
+      d.className = 'maplibregl-ctrl bc-views';
+      d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Map view');
+      const draw = cur => { d.innerHTML = VIEWS.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join(''); };
+      draw(savedView());
+      d.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; setView(map, b.dataset.v); draw(b.dataset.v); if (onPick) onPick(b.dataset.v); });
+      for (const ev of ['mousedown', 'touchstart', 'dblclick', 'wheel']) d.addEventListener(ev, e => e.stopPropagation());
+      return d;
+    },
+    onRemove() {},
+  };
+}
+const ICON_OPEN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+// full screen: the map fills the whole screen and moves with one finger (or a plain mouse wheel)
+function fullControl(el) {
+  let map, btn;
+  const esc = e => { if (e.key === 'Escape') set(false); };
+  function set(on) {
+    el.classList.toggle('full', on);
+    document.documentElement.classList.toggle('globe-full', on);
+    btn.innerHTML = on ? ICON_CLOSE : ICON_OPEN;
+    btn.title = on ? 'Exit full screen' : 'Full screen';
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) { map.cooperativeGestures.disable(); addEventListener('keydown', esc); } else { map.cooperativeGestures.enable(); removeEventListener('keydown', esc); }
+    requestAnimationFrame(() => map.resize());
+  }
+  return {
+    onAdd(m) {
+      map = m;
+      const d = document.createElement('div');
+      d.className = 'maplibregl-ctrl maplibregl-ctrl-group bc-full';
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.addEventListener('click', () => set(!el.classList.contains('full')));
+      d.append(btn);
+      set(false);
+      return d;
+    },
+    onRemove() {},
+  };
+}
+
 const has = t => typeof t.lat === 'number' && typeof t.lon === 'number' && isFinite(t.lat) && isFinite(t.lon);
 
 /* ---------- shapes ---------- */
@@ -177,7 +253,9 @@ function globe({el, chips, list, trips, link, esc, cover}) {
       container: el, style: style(), center: [start.center[0] + (still ? 0 : 70), start.center[1]], zoom: still ? start.zoom : start.zoom - .5,
       attributionControl: {compact: true, customAttribution: 'Shapes: Natural Earth'}, cooperativeGestures: true, maxPitch: 0, renderWorldCopies: false,
     });
+    map.addControl(fullControl(el), 'top-right');
     map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+    map.addControl(viewControl(stop), 'bottom-left');
     map.on('style.load', () => {
       map.setProjection({type: 'globe'});
       map.addSource('places', {type: 'geojson', data});
@@ -191,8 +269,11 @@ function globe({el, chips, list, trips, link, esc, cover}) {
       map.addLayer({id: 'cut-mask', type: 'fill', source: 'cut', layout: {visibility: 'none'}, paint: {'fill-color': C.night}});
       map.addLayer({id: 'cut-glow', type: 'line', source: 'cut-shape', layout: {visibility: 'none'}, paint: {'line-color': C.tan, 'line-width': 14, 'line-blur': 12, 'line-opacity': .35}});
       map.addLayer({id: 'cut-line', type: 'line', source: 'cut-shape', layout: {visibility: 'none'}, paint: {'line-color': C.tan, 'line-width': 2.5}});
+      addViews(map, 'places-fill');
+      setView(map, savedView());
     });
     map.on('load', () => {
+      foldCredits(map);
       if (!still) map.flyTo({...start, duration: 2200, essential: true});
       setTimeout(spin, still ? 0 : 2300);
     });
@@ -238,5 +319,5 @@ async function reverse(lat, lon) {
   return {region: regionOf(x.address), country: (x.address || {}).country || '', label: x.display_name || ''};
 }
 
-window.BasecampMap = {load, style, globe, search, reverse, has};
+window.BasecampMap = {load, style, globe, search, reverse, has, addViews, setView, savedView, viewControl};
 }
