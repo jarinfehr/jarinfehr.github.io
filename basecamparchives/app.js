@@ -1,6 +1,10 @@
-/* Basecamp Archives — page logic. You shouldn't need to edit this; trips live in trips.js */
+/* Basecamp Archives — page logic. You shouldn't need to edit this.
+   Trips come from the storage relay (edited with the Admin button); trips.js is the starting copy
+   used until the first save, or if the relay can't be reached. */
 {
-const T = window.TRIPS || [];
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://basecamp-api.jarin-trent.workers.dev';
+window.BASECAMP_API = API;
+let T = [];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!still) document.documentElement.classList.add('js');
@@ -82,8 +86,11 @@ function map(list) {
 }
 
 /* ---------- archive home ---------- */
-function home() {
+function home(site) {
   $('hero').insertAdjacentHTML('afterbegin', scene('peaks'));
+  const hero = site.hero || {};
+  if (hero.title) $('hero').querySelector('h1').textContent = hero.title;
+  if (hero.text) $('hero').querySelector('.card p').textContent = hero.text;
   const first = T[0];
   if (first) {
     $('start').innerHTML = `<div class="wrap">
@@ -111,7 +118,7 @@ function trip() {
   if (!t) return;
   document.title = `${t.title} · Basecamp Archives`;
   $('hero').innerHTML = `${pic(t)}<div class="card">
-    <p class="meta">Basecamp ${esc(t.number)} · ${esc(t.kind)}</p><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p></div>`;
+    <p class="meta">${[`Basecamp ${esc(t.number)}`, esc(t.kind)].filter(Boolean).join(' · ')}</p><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p></div>`;
   const facts = [['When', esc(t.when)], ['Where', esc(t.place)], ['Who', badges(t)], ['Type', esc(t.kind)]];
   $('facts').innerHTML = facts.map(([k, v], n) => `<div class="rv" style="--i:${n}"><small>${k}</small><strong>${v || '—'}</strong></div>`).join('');
   $('story').innerHTML = (t.story || []).length
@@ -201,7 +208,24 @@ function motion() {
   }
 }
 
-document.body.dataset.page === 'trip' ? trip() : home();
+async function load() {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(API + '/site', {signal: ctl.signal, cache: 'no-store'});
+    clearTimeout(timer);
+    const d = r.ok ? await r.json() : null;
+    if (d && Array.isArray(d.trips)) return d;
+  } catch (e) {}
+  return {trips: window.TRIPS || [], starter: true};
+}
+
 $('yr').textContent = new Date().getFullYear();
-motion();
+load().then(site => {
+  T = site.trips;
+  window.BASECAMP = site;
+  document.body.dataset.page === 'trip' ? trip() : home(site);
+  motion();
+  dispatchEvent(new Event('basecamp-ready'));
+});
 }

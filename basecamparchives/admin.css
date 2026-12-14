@@ -1,0 +1,86 @@
+/* Basecamp Archives — admin panel */
+.adm-open{all:unset;cursor:pointer;color:#b8c3cb;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.adm-open:hover,.adm-open:focus-visible{color:var(--cream)}
+.adm-lock,.adm-lock body{overflow:hidden}
+
+#adm{display:none}
+#adm.on{display:block}
+.adm-back{position:fixed;inset:0;z-index:50;background:rgba(13,20,26,.62);display:flex;justify-content:center;align-items:flex-start;padding:clamp(0px,3vw,40px);overflow-y:auto;animation:adm-fade .2s ease}
+.adm-panel{background:var(--bg);color:var(--ink);width:min(820px,100%);border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.4);display:flex;flex-direction:column;animation:adm-rise .28s cubic-bezier(.2,.8,.2,1);margin:auto 0}
+@keyframes adm-fade{from{opacity:0}}
+@keyframes adm-rise{from{opacity:0;transform:translateY(24px)}}
+.adm-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:var(--slate);color:var(--cream);border-radius:6px 6px 0 0;position:sticky;top:0;z-index:2}
+.adm-panel h2{font-size:26px}
+.adm-panel h3{font-size:22px}
+.adm-x{all:unset;cursor:pointer;font-size:32px;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.adm-x:hover,.adm-x:focus-visible{background:rgba(255,255,255,.12)}
+.adm-body{padding:22px;display:flex;flex-direction:column;gap:18px}
+.adm-panel>footer{display:flex;justify-content:space-between;gap:12px;padding:16px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg);border-radius:0 0 6px 6px}
+
+.adm-panel label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:16px}
+.adm-panel small{font-weight:400;color:var(--soft);font-size:14px}
+.adm-panel input,.adm-panel textarea,.adm-panel select{font:inherit;font-weight:400;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:11px 12px;width:100%}
+.adm-panel textarea{resize:vertical;line-height:1.5}
+.adm-panel input:focus,.adm-panel textarea:focus,.adm-panel select:focus{outline:2px solid var(--tan);outline-offset:1px}
+.adm-panel fieldset{border:1px solid var(--line);border-radius:4px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:12px}
+.adm-panel legend{font-weight:700;padding:0 6px}
+.adm-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.adm-panel button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.adm-panel button:hover:not(:disabled),.adm-panel button:focus-visible{border-color:var(--tan)}
+.adm-panel button:disabled{opacity:.45;cursor:default}
+.adm-panel .adm-main{background:var(--tan);border-color:var(--tan);color:var(--slate)}
+.adm-panel .adm-main:hover:not(:disabled){background:#e8bf8e}
+.adm-panel .adm-del{color:#b3402c}
+.adm-btns{display:flex;flex-wrap:wrap;gap:8px}
+
+.adm-note{margin:0;background:var(--card);border-left:4px solid var(--tan);padding:12px 14px;border-radius:0 4px 4px 0}
+.adm-err{margin:0;color:#b3402c;font-weight:700}
+.adm-busy,.adm-up{margin:0;color:var(--soft);font-weight:700}
+.adm-none{color:var(--soft);margin:0}
+.adm-row-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+.adm-trips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.adm-trips li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.adm-trips strong{display:block;font-size:18px}
+.adm-trips span{color:var(--soft);font-size:15px}
+
+.adm-more{border-top:1px solid var(--line);padding-top:14px}
+.adm-more summary{cursor:pointer;font-weight:700;font-size:17px}
+.adm-more[open]{display:flex;flex-direction:column;gap:12px}
+.adm-more button{align-self:flex-start}
+
+.adm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.adm-chip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:700}
+.adm-panel .adm-chip button{min-height:32px;width:32px;padding:0;border:0;background:none;font-size:20px;color:var(--soft)}
+.adm-add{display:flex;gap:8px}
+
+.adm-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.adm-ph{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.adm-ph.cover{border-color:var(--tan);box-shadow:0 0 0 2px var(--tan)}
+.adm-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px}
+.adm-ph input{font-size:15px;padding:8px 10px}
+.adm-panel .adm-ph button{min-height:38px;padding:0 10px;font-size:14px}
+.adm-panel .adm-upload{all:unset;cursor:pointer;align-self:flex-start;font-weight:700;padding:11px 18px;border-radius:999px;background:var(--slate);color:var(--cream)}
+.adm-panel .adm-upload:hover,.adm-panel .adm-upload:focus-within{background:#2d4354}
+
+.adm-mapwrap{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:18px;align-items:start}
+.adm-mapwrap p{margin:0 0 12px}
+.adm-map{width:100%;cursor:crosshair;display:block}
+
+.adm-bar{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;background:var(--slate);color:var(--cream);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:700;animation:adm-rise .3s ease}
+.adm-bar button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--tan);color:var(--slate);cursor:pointer}
+.adm-bar button+button{background:#33495a;color:var(--cream)}
+.adm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--green);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:adm-toast .25s ease}
+@keyframes adm-toast{from{opacity:0;transform:translate(-50%,16px)}}
+.adm-toast.bad{background:#b3402c}
+
+@media (max-width:640px){
+  .adm-back{padding:0}
+  .adm-panel{border-radius:0;min-height:100%}
+  .adm-panel>header,.adm-panel>footer{border-radius:0}
+  .adm-two,.adm-mapwrap{grid-template-columns:1fr}
+  .adm-mapbox{max-width:200px}
+  .adm-bar{left:12px;right:12px;bottom:12px;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.adm-back,.adm-panel,.adm-bar,.adm-toast{animation:none}}
