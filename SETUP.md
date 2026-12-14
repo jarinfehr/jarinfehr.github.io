@@ -70,20 +70,19 @@ Shift Sync's notifications now run on your **personal** accounts:
 
 The business OneSignal and Cloudflare keep serving the **old** site until step 3e.
 
-### 3c. Test the new copy
-Open `https://jarinfehr.github.io/shiftsync/`. Check that the schedule and people load and that admin sign-in works. Notifications on the new link won't work until step 3e. That's expected.
+### 3c. Test the new copy (done)
+The schedule, people and admin sign-in work at `https://jarinfehr.github.io/shiftsync/`, and notifications arrive.
 
-### 3d. Tell everyone, from the old site
-From the **old** Shift Sync, send one last notification. Something like: *"Shift Sync has a new home: jarinfehr.github.io/shiftsync — open it and turn notifications back on."*
+### 3d. Old site → "moved" page (done)
+The business repo's `index.html` now holds the page from `old-shift-sync-moved-page/`. Anyone using the old link sees "Shift Sync has moved" and is forwarded to the new address after 8 seconds. No "we moved" notification was sent; everyone was set up again in person.
 
-### 3e. Switch notifications over
-1. Nothing to change in OneSignal. The new site already uses your personal OneSignal app.
-2. **Old site → "moved" page:** in the **business** account's `Shift-Sync` repo, open **index.html** and click the ✏️ pencil. Select everything and delete it. Paste in the contents of `old-shift-sync-moved-page/index.html` from this folder, then commit. Anyone using an old bookmark or notification now lands on a page that sends them to the new address.
-3. Open the new link yourself and allow notifications. Ask everyone else to do the same.
+### 3e. Everyone re-allowed notifications (done)
+Each phone opened the new link and allowed notifications. To add someone new later, have them open the new link (on an iPhone, add it to the Home Screen first) and allow notifications.
 
-### 3f. Clean up (a few weeks later)
-- Delete the business Cloudflare worker (`shift-sync-notify` on the business account) and the business OneSignal app.
-- In the personal worker's code, you can remove `https://thevinylhut.github.io` from `ALLOWED_ORIGINS`.
+### 3f. Clean up
+- Delete the business Cloudflare worker and the business OneSignal app. Nothing uses them anymore.
+- The personal relay now only accepts requests from `https://jarinfehr.github.io` (done).
+- Firebase: add your personal Google account as an **Owner** of the project.
 - Keep the old repo with its "moved" page as long as anyone might still have the old link. It costs nothing.
 
 ## Step 4: Add memories (anytime)
