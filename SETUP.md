@@ -80,9 +80,9 @@ The business repo's `index.html` now holds the page from `old-shift-sync-moved-p
 Each phone opened the new link and allowed notifications. To add someone new later, have them open the new link (on an iPhone, add it to the Home Screen first) and allow notifications.
 
 ### 3f. Clean up
-- Delete the business Cloudflare worker and the business OneSignal app. Nothing uses them anymore.
+- The business Cloudflare worker is deleted and the business OneSignal app is disabled (done).
 - The personal relay now only accepts requests from `https://jarinfehr.github.io` (done).
-- Firebase: add your personal Google account as an **Owner** of the project.
+- Firebase stays on the business Google account (project `shift-sync-14e93`). The business Workspace only allows `@shopthevinylhut.com` members, so sign in with the business account to open the Firebase console.
 - Keep the old repo with its "moved" page as long as anyone might still have the old link. It costs nothing.
 
 ## Step 4: Add memories (anytime)
