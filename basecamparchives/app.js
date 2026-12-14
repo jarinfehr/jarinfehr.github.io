@@ -90,7 +90,7 @@ function home(site) {
     <div class="tx"><div class="n">Basecamp ${esc(t.number)} · ${esc(t.when)}</div>
       <h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${badges(t)}<div class="go">Read the archive <span>→</span></div></div></a>`).join('');
   $('count').textContent = `${T.length} ${T.length === 1 ? 'trip' : 'trips'} so far, and counting.`;
-  if (window.BasecampMap) BasecampMap.globe({el: $('globe'), chips: $('regions'), list: $('pins'), trips: T, regions: site.regions, link, esc,
+  if (window.BasecampMap) BasecampMap.globe({el: $('globe'), chips: $('regions'), list: $('pins'), trips: T, link, esc,
     cover: t => t.cover ? `<img src="${esc(t.cover)}" alt="">` : scene(t.scene)});
 }
 

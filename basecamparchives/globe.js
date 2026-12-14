@@ -1,9 +1,10 @@
 /* Basecamp Archives — the spinning globe of trips, and the map tools the admin uses.
-   Map: MapLibre (free, open source) with OpenFreeMap tiles built from OpenStreetMap. No account or key needed. */
+   Map: MapLibre (free, open source) with OpenFreeMap tiles built from OpenStreetMap, painted in the Basecamp colours.
+   Province, state and country shapes: Natural Earth (public domain), in places.json. No account or key needed. */
 {
 const V = '5.24.1';
-const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SHAPES_URL = new URL('places.json', document.currentScript.src).href;
 let loading = null;
 
 // Load the map library only when a map is about to be shown, so the page itself stays fast.
@@ -20,58 +21,84 @@ function load() {
   });
 }
 
-const styleUrl = () => `https://tiles.openfreemap.org/styles/${dark() ? 'dark' : 'positron'}`;
+/* ---------- the Basecamp map style: cream land, slate water, tan lines ---------- */
+const C = {
+  land: '#efe9dd', water: '#3d5a6c', park: '#e2e2cc', wood: '#e4e1cd', ice: '#f8f6f1',
+  night: '#141e26', slate: '#20303c', tan: '#daab75', tanDark: '#b5844f',
+  province: '#c49a68', country: '#6b7882', road: '#dcc7a4', label: '#20303c', soft: '#5d6b75',
+};
+const font = w => [`Noto Sans ${w}`];
+const poly = ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false];
+const line = ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false];
+const halo = {'text-halo-color': 'rgba(239,233,221,.9)', 'text-halo-width': 1.4};
 
-// Warm the map up to match the archive's cream, slate and tan.
-function tint(map) {
-  if (dark()) return;
-  for (const l of map.getStyle().layers) {
-    try {
-      if (l.id === 'background') map.setPaintProperty(l.id, 'background-color', '#efe9dd');
-      else if (l.type === 'fill' && /^water/.test(l.id)) map.setPaintProperty(l.id, 'fill-color', '#b7cad1');
-      else if (l.type === 'fill' && /park|landcover|wood|grass/.test(l.id)) map.setPaintProperty(l.id, 'fill-color', '#dfe3cf');
-    } catch (e) {}
-  }
+function style() {
+  return {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: {omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}},
+    layers: [
+      {id: 'land', type: 'background', paint: {'background-color': C.land}},
+      {id: 'ice', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: ['all', poly, ['match', ['get', 'subclass'], ['glacier', 'ice_shelf'], true, false]], paint: {'fill-color': C.ice}},
+      {id: 'wood', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: ['all', poly, ['==', ['get', 'class'], 'wood']], paint: {'fill-color': C.wood, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 7, .8]}},
+      {id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', filter: poly, paint: {'fill-color': C.park, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 8, .9]}},
+      {id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['all', poly, ['!=', ['get', 'brunnel'], 'tunnel']], paint: {'fill-color': C.water}},
+      {id: 'river', type: 'line', source: 'omt', 'source-layer': 'waterway', filter: line, minzoom: 6, paint: {'line-color': C.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .5, 12, 2]}},
+      {id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 9, filter: ['all', line, ['match', ['get', 'class'], ['minor', 'service', 'tertiary'], true, false]], paint: {'line-color': C.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, .4, 14, 3]}},
+      {id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['all', line, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false]], paint: {'line-color': C.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, .5, 10, 2, 14, 5]}},
+      {id: 'border-province', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 4.5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': C.province, 'line-width': 1.2, 'line-dasharray': [3, 2]}},
+      {id: 'border-country', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 4.5, filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: {'line-color': C.country, 'line-width': 1.4}},
+      {id: 'label-town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 7, filter: ['match', ['get', 'class'], ['town', 'village'], true, false], layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': font('Regular'), 'text-size': 12}, paint: {'text-color': C.soft, ...halo}},
+      {id: 'label-city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 4, filter: ['==', ['get', 'class'], 'city'], layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': font('Regular'), 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 11, 10, 16]}, paint: {'text-color': C.label, ...halo}},
+      {id: 'label-state', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 3.5, maxzoom: 8, filter: ['==', ['get', 'class'], 'state'], layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': font('Italic'), 'text-size': 12, 'text-transform': 'uppercase', 'text-letter-spacing': .12}, paint: {'text-color': C.tanDark, ...halo}},
+      {id: 'label-country', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': font('Bold'), 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 15], 'text-transform': 'uppercase', 'text-letter-spacing': .08}, paint: {'text-color': C.label, ...halo}},
+    ],
+  };
 }
 
 const has = t => typeof t.lat === 'number' && typeof t.lon === 'number' && isFinite(t.lat) && isFinite(t.lon);
-const regionKey = t => [t.region, t.country].filter(Boolean).join(', ');
-const regionName = t => t.region || t.country || '';
 
-function boundsOf(points) {
-  const b = [[Infinity, Infinity], [-Infinity, -Infinity]];
-  for (const [lon, lat] of points) { b[0][0] = Math.min(b[0][0], lon); b[0][1] = Math.min(b[0][1], lat); b[1][0] = Math.max(b[1][0], lon); b[1][1] = Math.max(b[1][1], lat); }
-  return b;
+/* ---------- shapes ---------- */
+const rings = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+function inRing(x, y, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
 }
-
-// A dark sheet over the whole world with the chosen region cut out of it.
-function maskFor(geo) {
-  const polys = geo.type === 'Polygon' ? [geo.coordinates] : geo.type === 'MultiPolygon' ? geo.coordinates : [];
-  return {type: 'Feature', geometry: {type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], ...polys.map(p => p[0])]}};
+const contains = (f, lon, lat) => rings(f.geometry).some(p => inRing(lon, lat, p[0]) && !p.slice(1).some(h => inRing(lon, lat, h)));
+function bboxOf(f) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const p of rings(f.geometry)) for (const [x, y] of p[0]) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+  // places that cross the date line (Alaska, Russia): keep the main part on screen
+  if (b[2] - b[0] > 300) { b[0] = Math.max(b[0], -180); b[2] = Math.min(b[2], -100); }
+  return [[b[0], b[1]], [b[2], b[3]]];
 }
+// a night-coloured sheet over the world with the chosen place cut out of it
+const maskFor = f => ({type: 'Feature', geometry: {type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], ...rings(f.geometry).map(p => p[0])]}});
 
 /* ---------- the globe on the archive page ---------- */
-function globe({el, chips, list, trips, regions, link, esc, cover}) {
-  regions = regions || {};
+function globe({el, chips, list, trips, link, esc, cover}) {
   const pts = trips.map((t, i) => ({t, i})).filter(p => has(p.t));
-  const groups = {};
-  for (const p of pts) { const k = regionKey(p.t); if (k) (groups[k] = groups[k] || {name: regionName(p.t), n: 0}).n++; }
-  const keys = Object.keys(groups).sort((a, b) => groups[b].n - groups[a].n || a.localeCompare(b));
-  let current = '';
+  let byId = {}, tripsIn = {}, current = null, map, spinning = !still, markers = [], hovered = null;
 
-  const row = p => `<li><a href="${link(p.t)}"><b>${p.i + 1}</b><div><strong>${esc(p.t.title)}</strong><span>${esc(p.t.place || regionName(p.t))}</span></div></a></li>`;
-  const drawList = () => { list.innerHTML = pts.filter(p => !current || regionKey(p.t) === current).map(row).join('') || '<li class="none">No trips with a map pin yet.</li>'; };
-  chips.innerHTML = pts.length ? `<button type="button" data-k="" aria-pressed="true">Everywhere <span>${pts.length}</span></button>` +
-    keys.map(k => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(groups[k].name)} <span>${groups[k].n}</span></button>`).join('') : '';
+  const row = p => `<li><a href="${link(p.t)}"><b>${p.i + 1}</b><div><strong>${esc(p.t.title)}</strong><span>${esc(p.t.place || p.t.region || '')}</span></div></a></li>`;
+  const drawList = () => { list.innerHTML = pts.filter(p => !current || (tripsIn[current] || []).includes(p)).map(row).join('') || '<li class="none">No trips with a map pin yet.</li>'; };
+  function drawChips() {
+    const ids = Object.keys(tripsIn).sort((a, b) => tripsIn[b].length - tripsIn[a].length || byId[a].properties.name.localeCompare(byId[b].properties.name));
+    chips.innerHTML = pts.length ? `<button type="button" data-k="" aria-pressed="${!current}">Everywhere <span>${pts.length}</span></button>` +
+      ids.map(id => `<button type="button" data-k="${id}" aria-pressed="${current === id}">${esc(byId[id].properties.name)} <span>${tripsIn[id].length}</span></button>`).join('') : '';
+  }
   drawList();
   if (!pts.length) { el.innerHTML = '<div class="globe-msg">Pins show up here once trips have a place on the map.</div>'; return; }
 
-  let map, spinning = !still, markers = [];
   // the whole earth, turned so the trips face you
   const world = () => {
-    const b = boundsOf(pts.map(p => [p.t.lon, p.t.lat]));
+    const lons = pts.map(p => p.t.lon), lats = pts.map(p => p.t.lat);
     const fit = Math.log2(Math.min(el.clientWidth, el.clientHeight) * .82 * Math.PI / 512);
-    return {center: [(b[0][0] + b[1][0]) / 2, Math.max(-50, Math.min(50, (b[0][1] + b[1][1]) / 2))], zoom: Math.max(.4, fit)};
+    return {center: [(Math.min(...lons) + Math.max(...lons)) / 2, Math.max(-50, Math.min(50, (Math.min(...lats) + Math.max(...lats)) / 2))], zoom: Math.max(.4, fit)};
   };
 
   function spin() {
@@ -81,62 +108,89 @@ function globe({el, chips, list, trips, regions, link, esc, cover}) {
   }
   const stop = () => { spinning = false; };
 
-  function clearRegion() {
-    for (const id of ['region-line', 'region-fill', 'region-mask']) if (map.getLayer(id)) map.removeLayer(id);
-    for (const id of ['region', 'region-mask']) if (map.getSource(id)) map.removeSource(id);
+  const back = document.createElement('div');
+  back.className = 'globe-back'; back.hidden = true;
+  back.innerHTML = '<button type="button">← Back to the globe</button><strong></strong>';
+  back.querySelector('button').addEventListener('click', () => open(null));
+
+  function hover(id) {
+    if (hovered === id || !map) return;
+    if (hovered != null) map.setFeatureState({source: 'places', id: hovered}, {hover: false});
+    hovered = id;
+    if (id != null) map.setFeatureState({source: 'places', id}, {hover: true});
+    map.getCanvas().style.cursor = id != null ? 'pointer' : '';
   }
 
-  async function show(key) {
-    current = key;
-    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === key)));
-    drawList();
+  // open one province, state or country as a cut-out, or go back to the globe (id = null)
+  function open(id) {
+    current = id == null || id === '' ? null : String(id);
+    drawChips(); drawList();
     if (!map) return;
-    stop();
-    markers.forEach(({m, t}) => { m.getElement().hidden = !!key && regionKey(t) !== key; m.getPopup().remove(); });
-    clearRegion();
-    if (!key) {
+    stop(); hover(null);
+    markers.forEach(({m, p}) => { m.getElement().hidden = !!current && !(tripsIn[current] || []).includes(p); m.getPopup().remove(); });
+    const f = current && byId[current];
+    back.hidden = !f;
+    for (const l of ['places-fill', 'places-hover', 'places-lines', 'places-country']) map.setLayoutProperty(l, 'visibility', f ? 'none' : 'visible');
+    for (const l of ['cut-mask', 'cut-glow', 'cut-line']) map.setLayoutProperty(l, 'visibility', f ? 'visible' : 'none');
+    map.setMaxBounds(null);
+    if (!f) {
       map.setProjection({type: 'globe'});
       map.flyTo({...world(), duration: still ? 0 : 1600});
       return;
     }
+    const n = (tripsIn[current] || []).length;
+    back.querySelector('strong').textContent = `${f.properties.name}${n ? ` · ${n} trip${n === 1 ? '' : 's'}` : ''}`;
+    map.getSource('cut').setData(maskFor(f));
+    map.getSource('cut-shape').setData(f);
     map.setProjection({type: 'mercator'});
-    // outlines are saved by the admin; if one is missing, look it up once
-    if (!regions[key]) {
-      const t = pts.find(p => regionKey(p.t) === key).t;
-      try { regions[key] = await outline(t.region, t.country) || {}; } catch (e) { regions[key] = {}; }
-      if (current !== key) return;
-    }
-    const r = regions[key];
-    if (r && r.geo) {
-      const line = dark() ? '#ece7dd' : '#20303c';
-      map.addSource('region-mask', {type: 'geojson', data: maskFor(r.geo)});
-      map.addSource('region', {type: 'geojson', data: {type: 'Feature', geometry: r.geo}});
-      map.addLayer({id: 'region-mask', type: 'fill', source: 'region-mask', paint: {'fill-color': '#20303c', 'fill-opacity': dark() ? .55 : .38}});
-      map.addLayer({id: 'region-fill', type: 'fill', source: 'region', paint: {'fill-color': '#daab75', 'fill-opacity': .12}});
-      map.addLayer({id: 'region-line', type: 'line', source: 'region', paint: {'line-color': line, 'line-width': 2.5}});
-    }
-    const inside = pts.filter(p => regionKey(p.t) === key).map(p => [p.t.lon, p.t.lat]);
-    const b = r && r.bbox ? [[r.bbox[0], r.bbox[1]], [r.bbox[2], r.bbox[3]]] : boundsOf(inside);
-    map.fitBounds(b, {padding: 40, maxZoom: 8, duration: still ? 0 : 1400});
+    const b = bboxOf(f), mine = current;
+    // measure after the map has flattened, so the whole shape fits under the title strip
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (current !== mine) return;
+      map.fitBounds(b, {padding: {top: back.offsetHeight + 24, bottom: 56, left: 30, right: 30}, maxZoom: 9, duration: still ? 0 : 1400});
+      // keep the cut-out from being dragged off screen
+      map.once('moveend', () => {
+        if (current !== mine) return;
+        const v = map.getBounds(), dx = (v.getEast() - v.getWest()) * .5, dy = (v.getNorth() - v.getSouth()) * .5;
+        map.setMaxBounds([[v.getWest() - dx, Math.max(-84, v.getSouth() - dy)], [v.getEast() + dx, Math.min(84, v.getNorth() + dy)]]);
+      });
+    }));
   }
 
-  chips.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) show(b.dataset.k); });
+  chips.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) open(b.dataset.k || null); });
 
   // Build the map once the section is close to the screen.
   const io = new IntersectionObserver(async es => {
     if (!es.some(e => e.isIntersecting)) return;
     io.disconnect();
-    try { await load(); } catch (x) { el.innerHTML = `<div class="globe-msg">${esc(x.message)} The list of places below still works.</div>`; return; }
+    let data;
+    try { [data] = await Promise.all([fetch(SHAPES_URL).then(r => r.json()), load()]); }
+    catch (x) { el.innerHTML = '<div class="globe-msg">The map could not load. The list of places below still works.</div>'; return; }
+    data.features.forEach(f => { byId[f.id] = f; });
+    for (const p of pts) { const f = data.features.find(f => contains(f, p.t.lon, p.t.lat)); if (f) (tripsIn[f.id] = tripsIn[f.id] || []).push(p); }
+    drawChips();
+
     el.innerHTML = '';
+    el.append(back);
     const start = world();
     map = new maplibregl.Map({
-      container: el, style: styleUrl(), center: [start.center[0] + (still ? 0 : 70), start.center[1]], zoom: still ? start.zoom : start.zoom - .5,
-      attributionControl: {compact: true}, cooperativeGestures: true, maxPitch: 0, renderWorldCopies: false,
+      container: el, style: style(), center: [start.center[0] + (still ? 0 : 70), start.center[1]], zoom: still ? start.zoom : start.zoom - .5,
+      attributionControl: {compact: true, customAttribution: 'Shapes: Natural Earth'}, cooperativeGestures: true, maxPitch: 0, renderWorldCopies: false,
     });
     map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
     map.on('style.load', () => {
-      map.setProjection({type: current ? 'mercator' : 'globe'});
-      tint(map);
+      map.setProjection({type: 'globe'});
+      map.addSource('places', {type: 'geojson', data});
+      map.addSource('cut', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+      map.addSource('cut-shape', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+      const hov = (on, off) => ['case', ['boolean', ['feature-state', 'hover'], false], on, off];
+      map.addLayer({id: 'places-fill', type: 'fill', source: 'places', paint: {'fill-color': C.tan, 'fill-opacity': hov(.45, 0)}});
+      map.addLayer({id: 'places-lines', type: 'line', source: 'places', maxzoom: 4.5, filter: ['!=', ['get', 'kind'], 'Country'], paint: {'line-color': C.province, 'line-width': .8, 'line-dasharray': [3, 2]}});
+      map.addLayer({id: 'places-country', type: 'line', source: 'places', maxzoom: 4.5, filter: ['==', ['get', 'kind'], 'Country'], paint: {'line-color': C.country, 'line-width': .9}});
+      map.addLayer({id: 'places-hover', type: 'line', source: 'places', paint: {'line-color': C.tanDark, 'line-width': hov(2.5, 0)}});
+      map.addLayer({id: 'cut-mask', type: 'fill', source: 'cut', layout: {visibility: 'none'}, paint: {'fill-color': C.night}});
+      map.addLayer({id: 'cut-glow', type: 'line', source: 'cut-shape', layout: {visibility: 'none'}, paint: {'line-color': C.tan, 'line-width': 14, 'line-blur': 12, 'line-opacity': .35}});
+      map.addLayer({id: 'cut-line', type: 'line', source: 'cut-shape', layout: {visibility: 'none'}, paint: {'line-color': C.tan, 'line-width': 2.5}});
     });
     map.on('load', () => {
       if (!still) map.flyTo({...start, duration: 2200, essential: true});
@@ -144,18 +198,28 @@ function globe({el, chips, list, trips, regions, link, esc, cover}) {
     });
     map.on('moveend', spin);
     ['mousedown', 'touchstart', 'wheel', 'dragstart'].forEach(ev => map.on(ev, stop));
-    markers = pts.map(({t, i}) => {
+    const onPin = e => e.originalEvent && e.originalEvent.target.closest && e.originalEvent.target.closest('.gpin, .maplibregl-popup');
+    map.on('mousemove', 'places-fill', e => { if (onPin(e)) return hover(null); if (!current && e.features.length) { stop(); hover(e.features[0].id); } });
+    map.on('mouseleave', 'places-fill', () => hover(null));
+    map.on('click', 'places-fill', e => { if (!current && e.features.length && !onPin(e)) open(e.features[0].id); });
+
+    markers = pts.map(p => {
+      const {t, i} = p;
       const dot = document.createElement('button');
       dot.type = 'button'; dot.className = 'gpin';
       dot.innerHTML = `<span>${i + 1}</span>`;
       dot.setAttribute('aria-label', `${t.title}, open details`);
       dot.style.setProperty('--d', `${2.2 + i * .12}s`);
-      dot.addEventListener('click', stop);
       const pop = new maplibregl.Popup({offset: 20, maxWidth: '290px', focusAfterOpen: false}).setHTML(
         `<a class="gpop" href="${link(t)}"><div class="gpic">${cover(t)}</div><div class="gtx"><small>Basecamp ${esc(t.number)}${t.when ? ' · ' + esc(t.when) : ''}</small><strong>${esc(t.title)}</strong><span>Open the archive →</span></div></a>`);
-      return {t, m: new maplibregl.Marker({element: dot, anchor: 'center'}).setLngLat([t.lon, t.lat]).setPopup(pop).addTo(map)};
+      const m = new maplibregl.Marker({element: dot, anchor: 'center'}).setLngLat([t.lon, t.lat]).addTo(map);
+      m.setPopup(pop);
+      // a tap on a pin opens its card, not the province underneath it
+      for (const ev of ['mousedown', 'mouseup', 'touchstart', 'touchend']) dot.addEventListener(ev, e => e.stopPropagation());
+      dot.addEventListener('click', e => { e.stopPropagation(); stop(); m.togglePopup(); });
+      dot.addEventListener('mouseenter', () => hover(null));
+      return {p, m};
     });
-    if (current) map.once('load', () => show(current));
   }, {rootMargin: '300px'});
   io.observe(el);
 }
@@ -173,18 +237,6 @@ async function reverse(lat, lon) {
   const x = r.ok ? await r.json() : {};
   return {region: regionOf(x.address), country: (x.address || {}).country || '', label: x.display_name || ''};
 }
-const rnd = c => Array.isArray(c[0]) ? c.map(rnd) : [+c[0].toFixed(3), +c[1].toFixed(3)];
-// The outline of a province, state or country, kept small.
-async function outline(region, country) {
-  const q = region ? `state=${encodeURIComponent(region)}&country=${encodeURIComponent(country)}` : `country=${encodeURIComponent(country)}`;
-  const r = await fetch(`${OSM}/search?${q}&format=jsonv2&polygon_geojson=1&polygon_threshold=${region ? .01 : .05}&limit=1&accept-language=en`);
-  const [x] = r.ok ? await r.json() : [];
-  if (!x || !x.geojson || !/Polygon/.test(x.geojson.type)) return null;
-  const [s, n, w, e] = x.boundingbox.map(Number);
-  const geo = {type: x.geojson.type, coordinates: rnd(x.geojson.coordinates)};
-  if (JSON.stringify(geo).length > 250000) return {bbox: [w, s, e, n]};
-  return {bbox: [w, s, e, n], geo};
-}
 
-window.BasecampMap = {load, styleUrl, tint, globe, search, reverse, outline, regionKey, has};
+window.BasecampMap = {load, style, globe, search, reverse, has};
 }

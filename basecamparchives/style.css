@@ -175,7 +175,13 @@ footer a{color:var(--cream)}
 .regions button:hover{transform:translateY(-2px)}
 .regions button[aria-pressed=true]{background:var(--tan);color:var(--slate);border-color:var(--tan)}
 .regions button[aria-pressed=true] span{background:var(--slate);color:var(--cream)}
-.globe{position:relative;height:clamp(380px,68vh,640px);border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2b4252,#141e26 70%);margin-bottom:24px}
+.globe{position:relative;height:clamp(380px,68vh,640px);border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 48%,#2b4252 0,#182630 45%,#0f171d 80%);margin-bottom:24px}
+.globe .maplibregl-canvas{outline:none}
+.globe-back{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 60px 10px 12px;background:rgba(15,23,29,.9);border-bottom:1px solid rgba(218,171,117,.35);pointer-events:none}
+.globe-back[hidden]{display:none}
+.globe-back button{pointer-events:auto;font:inherit;font-weight:700;font-size:17px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--tan);color:var(--slate);cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.globe-back strong{font:700 clamp(20px,3vw,28px)/1.1 "Playfair Display",Georgia,serif;color:var(--cream)}
+.globe .maplibregl-ctrl-top-right{z-index:4}
 .globe-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd8de;font-size:17px}
 .globeband .pins{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .pins .none{color:var(--soft)}

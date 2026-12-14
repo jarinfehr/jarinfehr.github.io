@@ -29,21 +29,7 @@ async function call(path, opts = {}) {
   if (!r.ok) throw new Error(d.error || 'Something went wrong. Try again.');
   return d;
 }
-// keep only the outlines of places that still have trips
-function tidyRegions() {
-  const used = new Set(site.trips.map(BM.regionKey).filter(Boolean));
-  site.regions = Object.fromEntries(Object.entries(site.regions || {}).filter(([k]) => used.has(k)));
-}
-// look up the outline of any province or state that doesn't have one saved yet (one at a time, as the free lookup asks)
-async function fillRegions() {
-  site.regions = site.regions || {};
-  const todo = [...new Map(site.trips.filter(t => BM.regionKey(t) && !site.regions[BM.regionKey(t)]).map(t => [BM.regionKey(t), t])).values()];
-  for (const [n, t] of todo.entries()) {
-    if (n) await new Promise(r => setTimeout(r, 1100));
-    try { const o = await BM.outline(t.region, t.country); if (o) site.regions[BM.regionKey(t)] = o; } catch (e) {}
-  }
-}
-const save = async () => { await fillRegions(); tidyRegions(); return call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}, regions: site.regions})}); };
+const save = () => call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}})});
 const ours = src => typeof src === 'string' && src.startsWith(API + '/photo/');
 const dropPhoto = src => ours(src) ? call('/photo/' + src.split('/photo/')[1], {method: 'DELETE'}).catch(() => {}) : null;
 
@@ -205,7 +191,7 @@ function edit(i) {
         <div class="adm-gmap"><div class="adm-gmsg">Loading the map…</div></div>
         <p class="adm-pin">${pinNote()}</p>
         <div class="adm-two">
-          <label>Province or state<input name="region" value="${esc(draft.region)}" placeholder="Alberta"><small>Fills in by itself. Used for the map's place buttons.</small></label>
+          <label>Province or state<input name="region" value="${esc(draft.region)}" placeholder="Alberta"><small>Fills in by itself.</small></label>
           <label>Country<input name="country" value="${esc(draft.country)}" placeholder="Canada"></label>
         </div>
         <details class="adm-more"><summary>Exact coordinates</summary>
@@ -267,9 +253,8 @@ async function wireMap() {
   try { await BM.load(); } catch (x) { box.innerHTML = '<div class="adm-gmsg">The map could not load. You can still type the coordinates under "Exact coordinates".</div>'; return; }
   if (!box.isConnected) return;
   box.innerHTML = '';
-  const map = new maplibregl.Map({container: box, style: BM.styleUrl(), center: BM.has(draft) ? [draft.lon, draft.lat] : [-114, 51], zoom: BM.has(draft) ? 6 : 3.5, attributionControl: {compact: true}, maxPitch: 0});
+  const map = new maplibregl.Map({container: box, style: BM.style(), center: BM.has(draft) ? [draft.lon, draft.lat] : [-114, 51], zoom: BM.has(draft) ? 6 : 3.5, attributionControl: {compact: true}, maxPitch: 0});
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
-  map.on('style.load', () => BM.tint(map));
   const others = site.trips.filter(t => t !== draft.ref && BM.has(t));
   others.forEach(t => { const d = document.createElement('div'); d.className = 'adm-other'; d.title = t.title; new maplibregl.Marker({element: d}).setLngLat([t.lon, t.lat]).addTo(map); });
   const dot = document.createElement('div'); dot.className = 'adm-dot';
@@ -459,7 +444,6 @@ function bar() {
 addEventListener('basecamp-ready', () => {
   site = JSON.parse(JSON.stringify(window.BASECAMP));
   site.trips = site.trips || [];
-  site.regions = site.regions || {};
   const foot = document.querySelector('footer .wrap');
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'adm-open'; btn.textContent = 'Admin';

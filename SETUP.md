@@ -100,7 +100,7 @@ Everything is done right on the site, from your phone or computer. No code to ed
    - **Archive heading:** change the big title and line at the top of the archive.
 4. Tap **Save**. Changes show for everyone right away.
 
-**The globe.** The archive's "Where we've been" globe shows a pin for every trip with a place. There's a button for each province or state you've been to: tapping one flattens the map onto it and outlines its shape. Tapping a pin opens a little card that links to that trip.
+**The globe.** The archive's "Where we've been" globe is painted in the Basecamp colours and shows a pin for every trip. Hovering over a province, state or country (on a computer) highlights it in tan; clicking or tapping it opens a cut-out of just that place, with its trips. There's also a button for each place you've been, and **← Back to the globe** returns to the spinning earth. Tapping a pin opens a little card that links to that trip. Provinces and states are shown for Canada, the US and Australia; other countries open as a whole.
 
 **Where it's stored.** Trips and photos live in your personal Cloudflare account (worker `basecamp-api`, storage `basecamp-archives`), free up to about 1 GB of photos. The passcode is the `ADMIN_PASSWORD` secret on that worker; change it there anytime under **Settings → Variables and Secrets**.
 
