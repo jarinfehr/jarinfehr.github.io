@@ -42,7 +42,11 @@ async function call(path, opts = {}) {
 // (another tab, phone or computer). Otherwise their changes would be quietly undone.
 async function save() {
   const now = await fetch(API + '/site', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
-  if (now && (now.saved || '') !== (site.saved || '')) throw new Error('The archive was changed somewhere else since you opened this page, maybe on another device. Refresh the page to get the latest, then make your change again.');
+  if (now && Array.isArray(now.trips) && (now.saved || '') !== (site.saved || '')) {
+    const e = new Error('The archive was changed somewhere else since you opened this page, maybe on another device. I\'ve loaded the latest copy: please make your change again.');
+    e.stale = now;
+    throw e;
+  }
   const d = await call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}, settings: site.settings || {}})});
   if (d.saved) site.saved = d.saved;
   return d;
@@ -118,7 +122,7 @@ function toast(msg, bad) {
   t.className = 'adm-toast' + (bad ? ' bad' : '');
   t.textContent = msg;
   document.body.append(t);
-  setTimeout(() => t.remove(), 3200);
+  setTimeout(() => t.remove(), bad ? 9000 : 3200);
 }
 function busy(on, msg) {
   const b = ui.querySelector('.adm-busy');
@@ -161,7 +165,7 @@ function signOut() {
 /* ---------- the list of trips, the heading and the settings ---------- */
 function list() {
   const T = site.trips, hero = site.hero || {}, st = site.settings || {};
-  heroPending = null; homeFound = null;
+  homeFound = null;
   const sorts = (window.BASECAMP_SORTS || []).map(([v, l]) => `<option value="${v}" ${(st.sort || 'custom') === v ? 'selected' : ''}>${l}</option>`).join('');
   const media = t => { const ph = t.photos || [], v = ph.filter(p => kind(p) !== 'image').length, n = ph.length - v; return [n && plural(n, 'photo'), v && plural(v, 'video')].filter(Boolean).join(', ') || 'no photos yet'; };
   open(`<header><h2>Edit the archives</h2><button class="adm-out" data-a="out">Sign out</button><button class="adm-x" data-a="close" aria-label="Close">×</button></header>
@@ -181,7 +185,7 @@ function list() {
         <label>Big headline<input name="ht" value="${esc(hero.title || '')}" placeholder="Adventures worth archiving"></label>
         <label>Line under it<input name="hx" value="${esc(hero.text || '')}" placeholder="Camping trips, road trips and everything in between, kept here to look back on."></label>
         <div class="adm-hero">
-          <div class="adm-hero-pic">${hero.image ? `<img src="${esc(hero.image)}" alt="">` : '<span>Using the drawn mountain scene</span>'}</div>
+          <div class="adm-hero-pic">${heroPending || hero.image ? `<img src="${esc(heroPending || hero.image)}" alt="">` : '<span>Using the drawn mountain scene</span>'}</div>
           <div class="adm-btns">
             <label class="adm-upload">${hero.image ? 'Change photo' : '+ Add a header photo'}<input type="file" accept="image/*" data-hero hidden></label>
             ${hero.image ? '<button type="button" data-a="hero-x">Use the drawing instead</button>' : ''}
@@ -214,9 +218,20 @@ function list() {
       if (heroPending) dropPhoto(heroPending);
       heroPending = d.src;
       box.innerHTML = `<img src="${esc(d.src)}" alt="">`;
+      saveHero('Header photo saved.');
     } catch (x) { box.innerHTML = `<span>${esc(friendly(x))}</span>`; }
   });
   ui.querySelector('[name=hq]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findHome(); } });
+}
+
+function saveHero(msg) {
+  const title = ui.querySelector('[name=ht]').value.trim(), text = ui.querySelector('[name=hx]').value.trim(), focus = ui.querySelector('[name=hf]').value;
+  const image = heroPending || (site.hero || {}).image || '';
+  listAction(() => {
+    const old = (site.hero || {}).image;
+    site.hero = {title, text, image, focus};
+    return () => { heroPending = null; if (old && old !== image) dropPhoto(old); };
+  }, msg, true);
 }
 
 async function findHome() {
@@ -630,7 +645,7 @@ async function saveTrip() {
   } catch (x) {
     site.trips = before;
     busy(false);
-    err.textContent = friendly(x);
+    err.textContent = x.stale ? 'The archive was changed somewhere else since you opened this page, maybe on another device. Copy any writing you want to keep, refresh the page, then make your change again.' : friendly(x);
     err.hidden = false;
   }
 }
@@ -642,11 +657,24 @@ function cancelEdit() {
   list();
 }
 
-async function listAction(fn, msg) {
+function adopt(now) {
+  site = JSON.parse(JSON.stringify(now));
+  site.trips = site.trips || [];
+  window.BASECAMP = JSON.parse(JSON.stringify(now));
+}
+// redo: the change only touches the heading or settings, so it can be safely redone on a newer copy
+async function listAction(fn, msg, redo) {
   const before = JSON.stringify(site);
   busy(true);
-  try { const after = fn(); await save(); site.starter = false; if (after) after(); toast(msg); refresh(); }
-  catch (x) { Object.assign(site, JSON.parse(before)); toast(friendly(x), true); list(); }
+  try {
+    let after = fn();
+    try { await save(); }
+    catch (x) { if (!(redo && x.stale)) throw x; adopt(x.stale); after = fn(); await save(); }
+    site.starter = false; if (after) after(); toast(msg); refresh();
+  } catch (x) {
+    if (x.stale) adopt(x.stale); else site = JSON.parse(before);
+    busy(false); toast(friendly(x), true); list();
+  }
 }
 
 /* ---------- "new archive" notification ---------- */
@@ -731,22 +759,17 @@ ui.addEventListener('click', e => {
     listAction(() => { site.trips.splice(i, 1); return () => (t.photos || []).forEach(dropItem); }, 'Trip deleted.');
   }
   if (a === 'hero') {
-    const old = (site.hero || {}).image;
-    const title = ui.querySelector('[name=ht]').value.trim(), text = ui.querySelector('[name=hx]').value.trim(), focus = ui.querySelector('[name=hf]').value;
-    const image = heroPending || old || '';
-    heroPending = null;
-    listAction(() => { site.hero = {title, text, image, focus}; return () => { if (old && old !== image) dropPhoto(old); }; }, 'Heading saved.');
+    saveHero('Heading saved.');
   }
   if (a === 'hero-x') {
-    const old = (site.hero || {}).image;
     if (heroPending) { dropPhoto(heroPending); heroPending = null; }
-    listAction(() => { site.hero = {...(site.hero || {}), image: ''}; return () => dropPhoto(old); }, 'Back to the drawing.');
+    listAction(() => { const old = (site.hero || {}).image; site.hero = {...(site.hero || {}), image: ''}; return () => { if (old) dropPhoto(old); }; }, 'Back to the drawing.', true);
   }
   if (a === 'settings') {
     const sort = ui.querySelector('[name=ss]').value, showDays = ui.querySelector('[name=sd]').checked;
     const home = ui.querySelector('.adm-panel')._home || (site.settings || {}).home || null;
     if (heroPending) { dropPhoto(heroPending); heroPending = null; }
-    listAction(() => { site.settings = {...(site.settings || {}), sort, showDays, home}; }, 'Settings saved.');
+    listAction(() => { site.settings = {...(site.settings || {}), sort, showDays, home}; }, 'Settings saved.', true);
   }
   if (a === 'home-find') findHome();
   if (a === 'home-pick') {
