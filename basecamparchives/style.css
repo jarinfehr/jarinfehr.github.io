@@ -101,11 +101,12 @@ footer .ver:hover,footer .ver:focus-visible{color:var(--cream);text-decoration:u
 .empty{border:2px dashed var(--line);border-radius:4px;padding:22px;color:var(--soft)}
 .notes .empty{border-color:#3d5262;color:#b8c3cb}
 .photos{margin-top:clamp(40px,6vw,72px)}
-.gal{columns:3 260px;column-gap:16px}
-.gal button{all:unset;cursor:zoom-in;display:block;margin:0 0 16px;break-inside:avoid;background:var(--card);padding:10px 10px 12px;border:1px solid var(--line);border-radius:3px;width:100%;box-sizing:border-box}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;align-items:start}
+.gal button{all:unset;cursor:zoom-in;display:block;margin:0;background:var(--card);padding:10px 10px 12px;border:1px solid var(--line);border-radius:3px;width:100%;box-sizing:border-box}
 .gal button:focus-visible{outline:3px solid var(--tan)}
 .gal figcaption{font-size:14px;color:var(--soft);margin-top:8px}
 .gal .fr{position:relative}
+.gal .fr img,.gal .fr video{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 .gal video{width:100%;display:block;background:#000;pointer-events:none}
 .gal .noth{aspect-ratio:16/9;background:linear-gradient(135deg,#2a3d4b,#41596b)}
 .gal .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(32,48,60,.78);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .25s}

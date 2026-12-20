@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 .uhead{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(16px,3vw,28px)}
 .uhead h1{font-size:clamp(40px,7vw,66px)}
@@ -67,6 +67,11 @@
 /* Add a new release at the TOP of this list, and change the version in the
    footers of index.html and trip.html to match. Write for visitors, not admin. */
 const RELEASES = [
+  {v: '3.2', date: '2026-12-20', title: 'Photos in trip order', notes: [
+    ['Better', 'Trip photos now read left to right, row by row, so they follow the trip from start to finish.'],
+    ['Better', 'Every photo shows at the same size in the grid. Tap one to see the whole picture.'],
+    ['New', 'Basecamp One is filled in: the full story, field notes, 27 photos and 2 videos.'],
+  ]},
   {v: '3.1', date: '2026-12-20', title: 'A new logo', notes: [
     ['New', 'Basecamp Archives has its own logo: a green mountain over the name.'],
     ['New', 'The logo shows at the top of every page, in the browser tab, and on your Home Screen if you\'ve added Basecamp there.'],
