@@ -38,7 +38,15 @@ async function call(path, opts = {}) {
   if (!r.ok) throw new Error(d.error || 'Something went wrong. Try again.');
   return d;
 }
-const save = () => call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}, settings: site.settings || {}})});
+// Saving sends the whole archive, so first make sure nobody saved a newer copy since this page loaded
+// (another tab, phone or computer). Otherwise their changes would be quietly undone.
+async function save() {
+  const now = await fetch(API + '/site', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (now && (now.saved || '') !== (site.saved || '')) throw new Error('The archive was changed somewhere else since you opened this page, maybe on another device. Refresh the page to get the latest, then make your change again.');
+  const d = await call('/site', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trips: site.trips, hero: site.hero || {}, settings: site.settings || {}})});
+  if (d.saved) site.saved = d.saved;
+  return d;
+}
 const ours = src => typeof src === 'string' && src.startsWith(API + '/photo/');
 const dropPhoto = src => ours(src) ? call('/photo/' + src.split('/photo/')[1], {method: 'DELETE'}).catch(() => {}) : null;
 const dropItem = p => { dropPhoto(p.src); if (p.poster) dropPhoto(p.poster); };
