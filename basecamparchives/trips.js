@@ -7,7 +7,8 @@
 
   Fields
     slug     short name with no spaces; also the photo folder name
-    number   "One", "Two", "Three"...  (shows as "Basecamp One")
+    label    the archive's own name: "Basecamp One", "City Limits"...
+    start/end  first and last day, like "2026-07-12" (used for the day count and sorting)
     title    big name of the trip
     place    where it was
     when     any text, e.g. "July 12–14, 2026" or "Summer 2026"
@@ -26,7 +27,7 @@
 window.TRIPS = [
   {
     slug: "beauvais-lake",
-    number: "One",
+    label: "Basecamp One",
     title: "Beauvais Lake",
     place: "Beauvais Lake Provincial Park, Alberta",
     when: "Summer 2026",
@@ -42,10 +43,10 @@ window.TRIPS = [
   },
   {
     slug: "calgary",
-    number: "Two",
+    label: "City Limits",
     title: "Calgary",
     place: "Calgary, Alberta",
-    when: "Summer 2026",
+    when: "August 2026",
     kind: "City trip",
     crew: ["Me", "Wilson"],
     scene: "city",

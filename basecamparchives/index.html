@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Basecamp Archives</title>
-<meta name="claude:search" content="A family travel and camping journal called Basecamp Archives. Each trip is a numbered basecamp with its own page of stories, field notes and photos, plus a map of Alberta showing where every trip happened. Illustrated mountain and lake scenes in slate, cream, tan and forest green, like a field journal or scrapbook.">
+<meta name="claude:search" content="A family travel and camping journal called Basecamp Archives. Each trip is a numbered basecamp with its own page of stories, field notes and photos, plus a map of Alberta on a spinning globe showing where every trip happened. Illustrated mountain and lake scenes in slate, cream, tan and forest green, like a field journal or scrapbook.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23daab75%22%2F%3E%3Cpath%20d%3D%22M5%2025L16%208L27%2025Z%22%20fill%3D%22%2320303c%22%2F%3E%3Cpath%20d%3D%22M16%2014L12%2025H20Z%22%20fill%3D%22%23daab75%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Basecamp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#20303c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Basecamp Archives">
@@ -14,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="admin.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body data-page="home">
 <nav class="nav">
@@ -37,7 +43,7 @@
 
 <section class="band" id="archives">
   <div class="wrap">
-    <div class="head"><h2>The archives</h2><p id="count"></p></div>
+    <div class="head"><div><h2>The archives</h2><p id="count"></p></div><div class="tools"><label class="sort">Sort<select id="sort" aria-label="Sort the archives"></select></label><button type="button" class="bell pill" data-bell hidden>Get notified</button></div></div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -51,11 +57,12 @@
   </div>
 </section>
 
-<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span></span><a href="../">Back to home</a></div></footer>
+<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span> · <a class="ver" href="../updates/">v3.0 · Updates</a></span><span class="fl"><button type="button" class="bell" data-bell hidden>Get notified of new archives</button><a href="../">Back to home</a></span></div></footer>
 
-<script src="trips.js?v=7"></script>
-<script src="globe.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="admin.js?v=7"></script>
+<script src="trips.js?v=8"></script>
+<script src="globe.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="notify.js?v=8"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>

@@ -13,6 +13,19 @@ const $ = id => document.getElementById(id);
 const link = t => `trip.html?t=${encodeURIComponent(t.slug)}`;
 let uid = 0;
 
+/* each archive's own name: "Basecamp One", "City Limits"... (older trips only had a number) */
+const NUM = /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\d+)$/i;
+const name = t => { const l = String(t.label || '').trim(); if (l) return l; const n = String(t.number || '').trim(); return !n ? '' : NUM.test(n) ? 'Basecamp ' + n : n; };
+const full = t => name(t) && name(t) !== t.title ? `${name(t)}: ${t.title}` : t.title;
+/* how many days a trip was, from its start and end dates */
+const days = t => { const a = Date.parse(t.start), b = Date.parse(t.end || t.start); return isFinite(a) && isFinite(b) && b >= a ? Math.round((b - a) / 864e5) + 1 : 0; };
+const dayText = n => n ? `${n} ${n === 1 ? 'day' : 'days'}` : '';
+/* photos and videos */
+const kind = p => p.type || 'image';
+const thumb = p => kind(p) === 'image' ? p.src : p.poster || '';
+const settings = () => (window.BASECAMP && window.BASECAMP.settings) || {};
+Object.assign(window, {BasecampName: name, BasecampDays: days});
+
 /* who went: a list of names (a single "name" also works) shown as little badges */
 const crew = t => [].concat(t.crew || []).map(n => String(n).trim()).filter(Boolean);
 const HUES = ['#4e8f45', '#c4693c', '#3f6f96', '#9a6bb0', '#b58a2e', '#2f8f84'];
@@ -72,8 +85,8 @@ const pic = t => t.cover ? `<img src="${esc(t.cover)}" alt="">` : scene(t.scene)
 
 /* ---------- archive home ---------- */
 function home(site) {
-  $('hero').insertAdjacentHTML('afterbegin', scene('peaks'));
   const hero = site.hero || {};
+  $('hero').insertAdjacentHTML('afterbegin', hero.image ? `<img src="${esc(hero.image)}" alt="" style="object-position:${esc(hero.focus || '50% 50%')}">` : scene('peaks'));
   if (hero.title) $('hero').querySelector('h1').textContent = hero.title;
   if (hero.text) $('hero').querySelector('.card p').textContent = hero.text;
   const first = T[0];
@@ -81,17 +94,63 @@ function home(site) {
     $('start').innerHTML = `<div class="wrap">
       <div class="pic rv">${pic(first)}</div>
       <div class="rv" style="--i:1"><div class="k">How it started</div>
-        <h2>Basecamp ${esc(first.number)}: ${esc(first.title)}</h2>
+        <h2>${esc(full(first))}</h2>
         <p>${esc(first.summary)} ${esc(first.when)}.</p>
         <a class="btn" href="${link(first)}">Read the archive</a></div></div>`;
   }
-  $('grid').innerHTML = T.map((t, i) => `<a class="trip rv" style="--i:${i % 3}" href="${link(t)}">
-    <div class="pic">${pic(t)}</div>
-    <div class="tx"><div class="n">Basecamp ${esc(t.number)} · ${esc(t.when)}</div>
+  const showDays = settings().showDays !== false;
+  $('grid').innerHTML = T.map((t, i) => `<a class="trip rv" style="--i:${i % 3}" href="${link(t)}" data-k="${i}">
+    <div class="pic">${pic(t)}${showDays && days(t) ? `<span class="len">${dayText(days(t))}</span>` : ''}</div>
+    <div class="tx"><div class="n">${[name(t), t.when].filter(Boolean).map(esc).join(' · ')}</div>
       <h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${badges(t)}<div class="go">Read the archive <span>→</span></div></div></a>`).join('');
   $('count').textContent = `${T.length} ${T.length === 1 ? 'trip' : 'trips'} so far, and counting.`;
+  sorter();
   if (window.BasecampMap) BasecampMap.globe({el: $('globe'), chips: $('regions'), list: $('pins'), trips: T, link, esc,
     cover: t => t.cover ? `<img src="${esc(t.cover)}" alt="">` : scene(t.scene)});
+}
+
+/* ---------- sorting the archive cards ---------- */
+const R = d => d * Math.PI / 180;
+const far = (a, b) => { const x = Math.sin(R(b.lat - a.lat) / 2) ** 2 + Math.cos(R(a.lat)) * Math.cos(R(b.lat)) * Math.sin(R(b.lon - a.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const pinned = t => typeof t.lat === 'number' && typeof t.lon === 'number';
+const SORTS = [['custom', 'Our order'], ['newest', 'Newest first'], ['oldest', 'Oldest first'], ['longest', 'Longest trip'], ['shortest', 'Shortest trip'], ['furthest', 'Furthest from home'], ['closest', 'Closest to home'], ['az', 'A to Z']];
+window.BASECAMP_SORTS = SORTS;
+function order(how) {
+  const home = settings().home;
+  const idx = T.map((t, i) => i);
+  // trips missing what a sort needs (no dates, no pin) keep their usual order at the end
+  const by = (val, dir) => idx.sort((a, b) => { const x = val(T[a]), y = val(T[b]); if (x == null && y == null) return a - b; if (x == null) return 1; if (y == null) return -1; return (x - y) * dir || a - b; });
+  const when = t => { const v = Date.parse(t.start); return isFinite(v) ? v : null; };
+  if (how === 'newest') return by(when, -1);
+  if (how === 'oldest') return by(when, 1);
+  if (how === 'longest') return by(t => days(t) || null, -1);
+  if (how === 'shortest') return by(t => days(t) || null, 1);
+  if ((how === 'furthest' || how === 'closest') && home) return by(t => pinned(t) ? far(home, t) : null, how === 'furthest' ? -1 : 1);
+  if (how === 'az') return idx.sort((a, b) => full(T[a]).localeCompare(full(T[b])));
+  return idx;
+}
+function sorter() {
+  const sel = $('sort'), grid = $('grid');
+  if (!sel || T.length < 2) { if (sel) sel.closest('label').hidden = true; return; }
+  const home = settings().home;
+  sel.innerHTML = SORTS.filter(([v]) => home || !['furthest', 'closest'].includes(v)).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  let pickd = null;
+  try { pickd = sessionStorage.getItem('basecampSort'); } catch (e) {}
+  sel.value = [...sel.options].some(o => o.value === pickd) ? pickd : (settings().sort && [...sel.options].some(o => o.value === settings().sort) ? settings().sort : 'custom');
+  const apply = animate => {
+    const cards = [...grid.children];
+    const before = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+    order(sel.value).forEach(i => grid.append(grid.querySelector(`[data-k="${i}"]`)));
+    if (!animate || still) return;
+    // slide each card from where it was to where it is now
+    for (const c of cards) {
+      const a = before.get(c), b = c.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) c.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    }
+  };
+  sel.addEventListener('change', () => { try { sessionStorage.setItem('basecampSort', sel.value); } catch (e) {} apply(true); });
+  apply(false);
 }
 
 /* ---------- single trip ---------- */
@@ -100,10 +159,10 @@ function trip() {
   const i = Math.max(0, T.findIndex(t => t.slug === slug));
   const t = T[i];
   if (!t) return;
-  document.title = `${t.title} · Basecamp Archives`;
+  document.title = `${full(t)} · Basecamp Archives`;
   $('hero').innerHTML = `${pic(t)}<div class="card">
-    <p class="meta">${[`Basecamp ${esc(t.number)}`, esc(t.kind)].filter(Boolean).join(' · ')}</p><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p></div>`;
-  const facts = [['When', esc(t.when)], ['Where', esc(t.place)], ['Who', badges(t)], ['Type', esc(t.kind)]];
+    <p class="meta">${[name(t), t.kind].filter(Boolean).map(esc).join(' · ')}</p><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p></div>`;
+  const facts = [['When', esc(t.when) + (days(t) ? `<em>${dayText(days(t))}</em>` : '')], ['Where', esc(t.place)], ['Who', badges(t)], ['Type', esc(t.kind)]];
   $('facts').innerHTML = facts.map(([k, v], n) => `<div class="rv" style="--i:${n}"><small>${k}</small><strong>${v || '—'}</strong></div>`).join('');
   $('story').innerHTML = (t.story || []).length
     ? t.story.map(p => `<p class="rv">${esc(p)}</p>`).join('')
@@ -112,21 +171,55 @@ function trip() {
     ? `<ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`
     : `<div class="empty">Favourite moments, food, and funny quotes go here.</div>`;
   const ph = t.photos || [];
-  $('gal').innerHTML = ph.length
-    ? ph.map((p, n) => `<button type="button" class="rv" style="--i:${n % 3}" data-n="${n}"><figure style="margin:0"><img src="${esc(p.src)}" alt="${esc(p.caption || '')}" loading="lazy">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}</figure></button>`).join('')
-    : `<div class="empty rv">Photos coming soon.</div>`;
+  const FIRST = 9;
+  const tile = (p, n) => {
+    const k = kind(p), th = thumb(p);
+    const inner = th ? `<img src="${esc(th)}" alt="${esc(p.caption || '')}" loading="lazy">`
+      : k === 'video' ? `<video src="${esc(p.src)}#t=0.5" preload="metadata" muted playsinline></video>` : `<div class="noth"></div>`;
+    return `<button type="button" class="rv${n >= FIRST ? ' more' : ''}" style="--i:${n % 3}" data-n="${n}" aria-label="${k === 'image' ? 'Open photo' : 'Play video'}${p.caption ? ': ' + esc(p.caption) : ''}"><figure style="margin:0"><div class="fr">${inner}${k !== 'image' ? '<span class="play" aria-hidden="true"></span>' : ''}</div>${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}</figure></button>`;
+  };
+  const nv = ph.filter(p => kind(p) !== 'image').length, np = ph.length - nv;
+  $('galcount').textContent = ph.length ? [np && `${np} photo${np === 1 ? '' : 's'}`, nv && `${nv} video${nv === 1 ? '' : 's'}`].filter(Boolean).join(' · ') : '';
+  $('gal').innerHTML = ph.length ? ph.map(tile).join('') : `<div class="empty rv">Photos coming soon.</div>`;
+  if (ph.length > FIRST) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn galmore';
+    const label = () => b.textContent = $('gal').classList.contains('all') ? 'Show fewer' : `Show all ${ph.length}`;
+    label();
+    b.addEventListener('click', () => {
+      const open = $('gal').classList.toggle('all');
+      label();
+      $('gal').querySelectorAll('.more').forEach(el => el.classList.add('in', 'ready'));
+      if (!open) $('gal').closest('section').scrollIntoView({behavior: still ? 'auto' : 'smooth'});
+    });
+    $('gal').after(b);
+  }
   const prev = T[i - 1], next = T[i + 1];
   $('pager').innerHTML =
-    (prev ? `<a href="${link(prev)}">← Basecamp ${esc(prev.number)}: ${esc(prev.title)}</a>` : `<a href="./">← All archives</a>`) +
-    (next ? `<a href="${link(next)}">Basecamp ${esc(next.number)}: ${esc(next.title)} →</a>` : '');
+    (prev ? `<a href="${link(prev)}">← ${esc(full(prev))}</a>` : `<a href="./">← All archives</a>`) +
+    (next ? `<a href="${link(next)}">${esc(full(next))} →</a>` : '');
 
   // photo viewer
-  const box = $('box'), img = box.querySelector('img'), cap = box.querySelector('p');
+  const box = $('box'), stage = box.querySelector('.stage'), cap = box.querySelector('p');
   let cur = 0;
-  const show = n => { cur = (n + ph.length) % ph.length; img.src = ph[cur].src; img.alt = ph[cur].caption || ''; cap.textContent = ph[cur].caption || ''; box.classList.add('on'); };
-  const close = () => box.classList.remove('on');
+  const show = n => {
+    cur = (n + ph.length) % ph.length;
+    const p = ph[cur], k = kind(p);
+    stage.innerHTML = k === 'video' ? `<video src="${esc(p.src)}" ${p.poster ? `poster="${esc(p.poster)}"` : ''} controls autoplay playsinline></video>`
+      : k === 'embed' ? `<iframe src="${esc(p.src)}${p.src.includes('?') ? '&' : '?'}autoplay=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.caption || 'Video')}"></iframe>`
+      : `<img src="${esc(p.src)}" alt="${esc(p.caption || '')}">`;
+    cap.textContent = [p.caption, ph.length > 1 ? `${cur + 1} / ${ph.length}` : ''].filter(Boolean).join('  ·  ');
+    box.classList.add('on');
+    box.querySelectorAll('.pv,.nx').forEach(b => b.hidden = ph.length < 2);
+  };
+  const close = () => { box.classList.remove('on'); stage.innerHTML = ''; };
   $('gal').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) show(+b.dataset.n); });
-  box.querySelector('button').addEventListener('click', close);
+  box.querySelector('.x').addEventListener('click', close);
+  box.querySelector('.pv').addEventListener('click', () => show(cur - 1));
+  box.querySelector('.nx').addEventListener('click', () => show(cur + 1));
+  let sx = null;
+  box.addEventListener('touchstart', e => { sx = e.touches.length === 1 && e.target.tagName !== 'VIDEO' ? e.touches[0].clientX : null; }, {passive: true});
+  box.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50 && ph.length > 1) show(cur + (dx < 0 ? 1 : -1)); });
   box.addEventListener('click', e => { if (e.target === box) close(); });
   addEventListener('keydown', e => {
     if (!box.classList.contains('on')) return;

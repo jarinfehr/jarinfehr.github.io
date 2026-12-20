@@ -62,6 +62,7 @@ a.door:focus-visible .frame{outline:4px solid #d08a2c;outline-offset:6px}
 .soon .leaf{background:repeating-linear-gradient(90deg,var(--c) 0 22%,rgba(0,0,0,.07) 22% 23%)}
 .floor{height:clamp(60px,10vw,110px);background:repeating-linear-gradient(90deg,var(--floor) 0 120px,var(--floor2) 120px 122px);border-top:10px solid var(--floor2);margin-top:-1px}
 footer{background:var(--floor2);color:#f0e4d0;text-align:center;font-size:16px;padding:16px}
+footer .upd{color:#f0e4d0;opacity:.75;text-decoration:none}footer .upd:hover,footer .upd:focus-visible{opacity:1;text-decoration:underline}
 /* walk-through: the screen fills with the next site's colour */
 .veil{position:fixed;inset:0;z-index:20;pointer-events:none;background:var(--to,#20303c);clip-path:circle(0 at var(--vx,50%) var(--vy,50%));transition:clip-path .65s cubic-bezier(.6,0,.3,1) .25s}
 .veil.on{clip-path:circle(150% at var(--vx,50%) var(--vy,50%))}
@@ -132,7 +133,7 @@ footer{background:var(--floor2);color:#f0e4d0;text-align:center;font-size:16px;p
   </div>
   <div class="floor"></div>
 </main>
-<footer>Made for family.</footer>
+<footer>Made for family. · <a class="upd" href="updates/">v3.0 · Updates</a></footer>
 
 <script>
 {

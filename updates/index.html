@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates · Release notes</title>
+<meta name="claude:search" content="Release notes for a personal family website: a timeline of version numbers from 1.0 up, each with its date, a short title and a list of what changed in the home page hallway, the Basecamp Archives trip journal and the Shift Sync schedule app.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M6%2031V14a10%2010%200%200%201%2020%200v17Z%22%20fill%3D%22%233f7a3a%22%2F%3E%3Cpath%20d%3D%22M9%2014a7%207%200%200%201%2014%200v3H9Z%22%20fill%3D%22%23f2cf98%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2222%22%20r%3D%221.8%22%20fill%3D%22%23e4c27a%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#25211d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Updates">
+<meta property="og:description" content="What's new, version by version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --wall:light-dark(#efe6d6,#1f1c18);--card:light-dark(#fbf7f0,#2a2520);--ink:light-dark(#2a241e,#efe6d8);--soft:light-dark(#655746,#c4b6a2);
+  --line:light-dark(#dccbb1,#3b342c);--floor2:light-dark(#7e5c3e,#3a2b1d);--tan:#daab75;--green:#4e8f45;--blue:#3f6f96;--terra:#b5502e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--wall);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.top{padding:18px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{font-weight:700;text-decoration:none;padding:10px 0}
+.top a:hover,.top a:focus-visible{text-decoration:underline}
+header{padding:clamp(20px,5vw,56px) max(5vw,16px) clamp(16px,3vw,32px);max-width:860px;margin:0 auto}
+header h1{font-size:clamp(40px,7vw,68px)}
+header p{color:var(--soft);font-size:clamp(18px,2vw,21px);margin:12px 0 0;max-width:52ch}
+.now{display:inline-flex;gap:8px;align-items:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 8px;font-weight:700}
+.now b{background:var(--tan);color:#2a241e;border-radius:999px;padding:2px 10px}
+main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 72px;position:relative}
+.line{position:absolute;left:calc(max(5vw,16px) + 15px);top:8px;bottom:72px;width:3px;background:var(--line);border-radius:3px}
+.line i{position:absolute;inset:0 0 auto;height:0;background:var(--tan);border-radius:3px}
+.rel{position:relative;padding-left:52px;margin-bottom:28px}
+.dot{position:absolute;left:5px;top:22px;width:23px;height:23px;border-radius:50%;background:var(--wall);border:4px solid var(--line);transition:border-color .4s,background .4s,transform .4s}
+.rel.lit .dot{border-color:var(--tan);background:var(--tan);transform:scale(1.1)}
+.rel.latest .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--tan) 35%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,26px)}
+.rel.latest .card{border-color:var(--tan);box-shadow:0 14px 34px rgba(0,0,0,.1)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+.v{font:600 clamp(26px,3.4vw,34px)/1 Fraunces,Georgia,serif}
+.date{color:var(--soft);font-weight:700}
+.new{background:var(--green);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;align-self:center}
+.card h2{font-size:clamp(21px,2.6vw,25px);margin:2px 0 12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
+.t-home{background:var(--floor2)}.t-basecamp{background:var(--green)}.t-shift{background:var(--terra)}.t-site{background:var(--blue)}
+ul{margin:0;padding-left:20px}
+li{margin:6px 0}
+li em{font-style:normal;font-weight:700;color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+footer{background:var(--floor2);color:#f0e4d0;text-align:center;font-size:16px;padding:16px}
+footer a{color:#f0e4d0}
+/* each release rises into place as you scroll, and the timeline fills in */
+.js .rel{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rel.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rel{opacity:1;transform:none;transition:none}.dot{transition:none}}
+@media (max-width:560px){.rel{padding-left:40px}.line{left:calc(max(5vw,16px) + 10px)}.dot{left:0;width:21px;height:21px}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../">← Home</a><a href="../basecamparchives/">Basecamp Archives →</a></div>
+<header>
+  <h1>Updates</h1>
+  <p>Everything that's changed around here, newest first, like release notes for an app.</p>
+  <div class="now">Now on <b id="cur"></b></div>
+</header>
+<main>
+  <div class="line" aria-hidden="true"><i id="fill"></i></div>
+  <div id="list"></div>
+</main>
+<footer>Made for family. · <a href="../">Home</a></footer>
+
+<script>
+/* Add a new release at the TOP of this list. */
+const RELEASES = [
+  {v: '3.0', date: '2026-12-20', title: 'Names, dates, videos and notifications', tags: ['basecamp', 'site'], notes: [
+    ['New', 'Each archive gets its own name, like "Basecamp One" or "City Limits", fully editable in Admin.'],
+    ['New', 'First and last day for each trip. Cards show how many days it was (can be turned off in Admin settings).'],
+    ['New', 'Sort the archives: newest, oldest, longest, shortest, furthest, closest or A to Z. Admin picks the default.'],
+    ['New', 'Videos: upload short clips (up to 24 MB) or add YouTube and Vimeo links. They play right on the trip page.'],
+    ['New', 'Drag photos and videos into order, or use the new "Arrange" strip of small thumbnails.'],
+    ['New', 'The photo editor folds away to save scrolling, and trip pages show the first 9 with a "Show all" button.'],
+    ['New', 'Header photo for the archive home page, chosen in Admin.'],
+    ['New', '"Get notified" button. Admin can send a notification with the trip name, a short preview and its cover photo.'],
+    ['New', 'Sign out right from the floating Admin bar.'],
+    ['New', 'Photo viewer has arrow buttons and swipe on phones.'],
+    ['New', 'Basecamp can be added to a phone\'s Home Screen like an app.'],
+    ['New', 'This Updates page.'],
+    ['Fixed', 'Moving a photo with the arrows no longer leaves its caption behind.'],
+  ]},
+  {v: '2.3', date: '2026-12-13', title: 'Full-screen map and map views', tags: ['basecamp'], notes: [
+    ['New', 'Full-screen button on the globe, with one-finger moving and mouse-wheel zoom.'],
+    ['New', 'Map views: Basecamp, Outdoors (terrain and trails) and Satellite.'],
+    ['Improved', 'Changes to the site show up right away instead of after the browser cache runs out.'],
+  ]},
+  {v: '2.2', date: '2026-12-13', title: 'Province and state cut-outs', tags: ['basecamp'], notes: [
+    ['New', 'Globe painted in Basecamp colours, with province, state and country lines.'],
+    ['New', 'Hover a place to highlight it; click it to open a cut-out of just that place and its trips.'],
+  ]},
+  {v: '2.1', date: '2026-12-13', title: 'The globe', tags: ['basecamp'], notes: [
+    ['New', 'A spinning globe replaces the Alberta-only map. Tap a pin to open its trip.'],
+    ['New', 'Place buttons to jump to each province or state you\'ve been to.'],
+    ['New', 'Search for a place when pinning a trip in Admin.'],
+  ]},
+  {v: '2.0', date: '2026-12-13', title: 'Admin sign-in', tags: ['basecamp'], notes: [
+    ['New', 'Sign in with a passcode to add, edit, reorder and delete trips right on the site.'],
+    ['New', 'Upload photos from a phone; they\'re shrunk automatically so pages load fast.'],
+    ['New', 'Captions, cover photos and who-went names for every trip.'],
+  ]},
+  {v: '1.5', date: '2026-12-13', title: 'Shift Sync on personal accounts', tags: ['shift'], notes: [
+    ['Moved', 'Shift Sync now runs on personal GitHub, OneSignal and Cloudflare accounts.'],
+    ['Fixed', 'Schedule notifications arrive again.'],
+    ['New', 'The old Shift Sync address forwards to the new one.'],
+  ]},
+  {v: '1.4', date: '2026-12-13', title: 'Finishing touches', tags: ['site'], notes: [
+    ['New', 'A friendly "Wrong door" page for broken links.'],
+    ['New', 'Tab icons and link previews for texting the links.'],
+  ]},
+  {v: '1.3', date: '2026-12-13', title: 'Live on the web', tags: ['site'], notes: [
+    ['New', 'The site is live at jarinfehr.github.io.'],
+    ['New', 'Short addresses: /basecamparchives and /shiftsync.'],
+  ]},
+  {v: '1.2', date: '2026-12-13', title: 'Shift Sync door', tags: ['home', 'basecamp'], notes: [
+    ['New', 'The middle door opens Shift Sync, in its own colours.'],
+    ['New', 'Names on trips can be added, changed or removed.'],
+  ]},
+  {v: '1.1', date: '2026-12-13', title: 'Motion and bigger text', tags: ['home', 'basecamp'], notes: [
+    ['New', 'Doors swing open, window scenes shift with the cursor, and the lamp glows at night.'],
+    ['New', 'Basecamp scenes move as you scroll, a little hiker walks along the top, and cards tilt toward the cursor.'],
+    ['Improved', 'Larger door text, and layouts made for phones.'],
+    ['Improved', 'Motion turns off for anyone whose device is set to reduce motion.'],
+  ]},
+  {v: '1.0', date: '2026-12-13', title: 'Come on in', tags: ['home', 'basecamp'], notes: [
+    ['New', 'The home page: a hallway of doors, each opening its own little site.'],
+    ['New', 'Basecamp Archives, with Basecamp One (Beauvais Lake) and the Calgary trip.'],
+    ['New', 'Trip pages with the story, field notes and a photo gallery.'],
+  ]},
+];
+const TAGS = {home: ['Home', 't-home'], basecamp: ['Basecamp Archives', 't-basecamp'], shift: ['Shift Sync', 't-shift'], site: ['Whole site', 't-site']};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', {month: 'long', day: 'numeric', year: 'numeric'});
+document.getElementById('cur').textContent = 'v' + RELEASES[0].v;
+document.getElementById('list').innerHTML = RELEASES.map((r, i) => `<section class="rel${i ? '' : ' latest'}" id="v${r.v.replace('.', '-')}">
+  <span class="dot" aria-hidden="true"></span>
+  <div class="card">
+    <div class="meta"><span class="v">v${esc(r.v)}</span><span class="date">${day(r.date)}</span>${i ? '' : '<span class="new">Latest</span>'}</div>
+    <h2>${esc(r.title)}</h2>
+    <div class="tags">${r.tags.map(t => `<span class="tag ${TAGS[t][1]}">${TAGS[t][0]}</span>`).join('')}</div>
+    <ul>${r.notes.map(([k, n]) => `<li><em>${esc(k)}</em>${esc(n)}</li>`).join('')}</ul>
+  </div></section>`).join('');
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll('.rel').forEach(el => io.observe(el));
+}
+// the timeline fills in as you scroll, lighting each version's dot as it passes
+const fill = document.getElementById('fill'), line = fill.parentElement, rels = [...document.querySelectorAll('.rel')];
+let tick = 0;
+const draw = () => {
+  tick = 0;
+  const r = line.getBoundingClientRect(), mark = innerHeight * .6;
+  fill.style.height = Math.max(0, Math.min(r.height, mark - r.top)) + 'px';
+  rels.forEach(el => el.classList.toggle('lit', el.querySelector('.dot').getBoundingClientRect().top < mark));
+};
+addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(draw); }, {passive: true});
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>

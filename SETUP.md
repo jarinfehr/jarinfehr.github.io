@@ -92,17 +92,25 @@ Everything is done right on the site, from your phone or computer. No code to ed
 1. Open `https://jarinfehr.github.io/basecamparchives/` and tap **Admin** at the very bottom of the page.
 2. Type your admin passcode (the one you saved in Cloudflare as `ADMIN_PASSWORD`). You stay signed in on that device for 30 days.
 3. Tap **Edit archives** (or **Edit this trip** on a trip page). From there you can:
-   - **Add a trip**, or **edit**, **reorder** (↑ ↓) and **delete** trips.
-   - Fill in the name, Basecamp number, where, when, type of trip, summary, story and field notes.
+   - **Add a trip**, or **edit**, **reorder** (↑ ↓), **notify** about and **delete** trips.
+   - **Archive name** is free text: "Basecamp One", "City Limits", anything. The **Trip name** goes under it.
+   - **First day / Last day** give the day count on the card ("4 days") and are used for sorting. If **When** is left empty it fills in from the dates.
    - **Who went:** type a name and tap **Add**; tap **×** on a name to remove it.
-   - **Photos:** tap **+ Add photos** and pick them straight from your phone. They're shrunk automatically. Add captions, reorder them, tap **★** to choose the cover, or **✕** to remove one.
+   - **Photos and videos:** tap **+ Add photos or videos** and pick them from your phone. Photos are shrunk automatically; videos can be up to 24 MB (about 30–60 seconds). For longer videos, upload to YouTube as *Unlisted* and use **+ YouTube or Vimeo link**.
+   - **Arrange:** drag the small thumbnails into order (on a phone, press and hold one first). **Captions, cover and remove** folds open for captions, **★** for the cover, ← → to nudge, and **✕** to remove.
    - **Pin on the map:** search for the place (for example "Jasper") and pick it from the list, or tap the map. The province or state and country fill in by themselves, and you can drag the pin to fine-tune it.
-   - **Archive heading:** change the big title and line at the top of the archive.
-4. Tap **Save**. Changes show for everyone right away.
+   - **Archive heading and header photo:** the big title, the line under it, and an optional header photo.
+   - **Archive settings:** the default sort, whether cards show the day count, and your home town (for the "furthest" and "closest" sorts).
+4. Tap **Save**. Changes show for everyone right away. After adding a new trip you're asked whether to send a notification.
+5. **Sign out** from the floating Admin bar, or at the top of the **Edit the archives** panel.
+
+**Notifications.** Visitors tap **Get notified** on the archive page (on iPhone, they first add the site to the Home Screen with Share → Add to Home Screen, then tap it from that icon). The admin can send a notification with a title, a short preview and the trip's cover photo; tapping it opens the trip. These are the browser's own notifications sent by the `basecamp-api` worker, so no OneSignal account is involved. Shift Sync's notifications are separate and unchanged.
+
+**Updates page.** `jarinfehr.github.io/updates/` lists every version and what changed. It's linked from the footers. New releases go at the top of the list in `updates/index.html`.
 
 **The globe.** The archive's "Where we've been" globe is painted in the Basecamp colours and shows a pin for every trip. Hovering over a province, state or country (on a computer) highlights it in tan; clicking or tapping it opens a cut-out of just that place, with its trips. There's also a button for each place you've been, and **← Back to the globe** returns to the spinning earth. Tapping a pin opens a little card that links to that trip. The **⛶ button** (top right of the map) makes it fill the screen, where it moves with one finger or a plain mouse wheel; tap it again or press Esc to go back. The buttons in the bottom-left corner switch between the **Basecamp** look, an **Outdoors** map with mountains, trails and terrain (OpenTopoMap) and **Satellite** photos (Sentinel-2 cloudless by EOX). The map remembers your choice, and the Admin pin map has the same buttons. Provinces and states are shown for Canada, the US and Australia; other countries open as a whole.
 
-**Where it's stored.** Trips and photos live in your personal Cloudflare account (worker `basecamp-api`, storage `basecamp-archives`), free up to about 1 GB of photos. The passcode is the `ADMIN_PASSWORD` secret on that worker; change it there anytime under **Settings → Variables and Secrets**.
+**Where it's stored.** Trips, photos, videos and the list of notification sign-ups live in your personal Cloudflare account (worker `basecamp-api`, storage `basecamp-archives`), free up to about 1 GB (roughly 3,000 photos, or fewer if you add many videos). The passcode is the `ADMIN_PASSWORD` secret on that worker; change it there anytime under **Settings → Variables and Secrets**.
 
 **Forgot the passcode?** In Cloudflare, open the `basecamp-api` worker, go to **Settings → Variables and Secrets**, edit `ADMIN_PASSWORD`, type a new one and deploy.
 

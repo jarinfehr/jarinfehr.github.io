@@ -292,7 +292,7 @@ function globe({el, chips, list, trips, link, esc, cover}) {
       dot.setAttribute('aria-label', `${t.title}, open details`);
       dot.style.setProperty('--d', `${2.2 + i * .12}s`);
       const pop = new maplibregl.Popup({offset: 20, maxWidth: '290px', focusAfterOpen: false}).setHTML(
-        `<a class="gpop" href="${link(t)}"><div class="gpic">${cover(t)}</div><div class="gtx"><small>Basecamp ${esc(t.number)}${t.when ? ' · ' + esc(t.when) : ''}</small><strong>${esc(t.title)}</strong><span>Open the archive →</span></div></a>`);
+        `<a class="gpop" href="${link(t)}"><div class="gpic">${cover(t)}</div><div class="gtx"><small>${[window.BasecampName ? BasecampName(t) : '', t.when].filter(Boolean).map(esc).join(' · ')}</small><strong>${esc(t.title)}</strong><span>Open the archive →</span></div></a>`);
       const m = new maplibregl.Marker({element: dot, anchor: 'center'}).setLngLat([t.lon, t.lat]).addTo(map);
       m.setPopup(pop);
       // a tap on a pin opens its card, not the province underneath it

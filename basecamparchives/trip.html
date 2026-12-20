@@ -7,6 +7,12 @@
 <meta name="claude:search" content="One trip from the Basecamp Archives family travel journal: a big scene or cover photo, quick facts on when, where and who, the story of the trip, field notes of favourite moments, and a photo gallery that opens photos full screen. Field-journal look in slate, cream and tan.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23daab75%22%2F%3E%3Cpath%20d%3D%22M5%2025L16%208L27%2025Z%22%20fill%3D%22%2320303c%22%2F%3E%3Cpath%20d%3D%22M16%2014L12%2025H20Z%22%20fill%3D%22%23daab75%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Basecamp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#20303c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Basecamp Archives">
@@ -14,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="admin.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body data-page="trip">
 <nav class="nav">
@@ -34,17 +40,18 @@
     <div><h2>The story</h2><div id="story"></div></div>
     <aside class="notes"><h3>Field notes</h3><div id="notes"></div></aside>
   </div>
-  <section class="photos"><h2>Photos</h2><div class="gal" id="gal"></div></section>
+  <section class="photos"><div class="ghead"><h2>Photos &amp; videos</h2><p id="galcount"></p></div><div class="gal" id="gal"></div></section>
   <div class="pager" id="pager"></div>
 </div></main>
 
-<div class="box" id="box" role="dialog" aria-label="Photo"><button type="button" aria-label="Close">×</button><div><img alt=""><p></p></div></div>
+<div class="box" id="box" role="dialog" aria-label="Photo or video"><button type="button" class="x" aria-label="Close">×</button><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><div class="in"><div class="stage"></div><p></p></div></div>
 
-<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span></span><a href="./">All archives</a></div></footer>
+<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <span id="yr"></span> · <a class="ver" href="../updates/">v3.0 · Updates</a></span><span class="fl"><button type="button" class="bell" data-bell hidden>Get notified of new archives</button><a href="./">All archives</a></span></div></footer>
 
-<script src="trips.js?v=7"></script>
-<script src="globe.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="admin.js?v=7"></script>
+<script src="trips.js?v=8"></script>
+<script src="globe.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="notify.js?v=8"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>
