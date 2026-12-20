@@ -33,8 +33,9 @@ function show(on) {
 
 async function current() {
   if (!can) return null;
-  reg = reg || await navigator.serviceWorker.register('sw.js', {scope: './'});
-  return reg.pushManager.getSubscription();
+  // only look for an existing sign-up here; nothing is installed until someone taps "Get notified"
+  reg = reg || await navigator.serviceWorker.getRegistration('./');
+  return reg ? reg.pushManager.getSubscription() : null;
 }
 
 async function turnOn() {
