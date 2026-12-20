@@ -106,7 +106,11 @@ Everything is done right on the site, from your phone or computer. No code to ed
 
 **Notifications.** Visitors tap **Get notified** on the archive page (on iPhone, they first add the site to the Home Screen with Share → Add to Home Screen, then tap it from that icon). The admin can send a notification with a title, a short preview and the trip's cover photo; tapping it opens the trip. These are the browser's own notifications sent by the `basecamp-api` worker, so no OneSignal account is involved. Shift Sync's notifications are separate and unchanged.
 
-**Updates page.** `jarinfehr.github.io/updates/` lists every version and what changed. It's linked from the footers. New releases go at the top of the list in `updates/index.html`.
+**Updates pages.** Each site keeps its own release notes, written for visitors (no admin details):
+- Basecamp Archives: `jarinfehr.github.io/basecamparchives/updates.html`, linked from the Basecamp footers. New releases go at the top of the list in `basecamparchives/updates.html`; change the version in the footers of `basecamparchives/index.html` and `trip.html` to match.
+- Home page and whole site: `jarinfehr.github.io/updates/`, linked from the home page footer. It also links to each site's own notes (the `SITES` list in `updates/index.html`).
+
+**Logo.** `basecamparchives/logo.png` is the full Basecamp Archives logo, used for link previews. The menu, tab icon and Home Screen icons are drawn from the same mountain.
 
 **The globe.** The archive's "Where we've been" globe is painted in the Basecamp colours and shows a pin for every trip. Hovering over a province, state or country (on a computer) highlights it in tan; clicking or tapping it opens a cut-out of just that place, with its trips. There's also a button for each place you've been, and **← Back to the globe** returns to the spinning earth. Tapping a pin opens a little card that links to that trip. The **⛶ button** (top right of the map) makes it fill the screen, where it moves with one finger or a plain mouse wheel; tap it again or press Esc to go back. The buttons in the bottom-left corner switch between the **Basecamp** look, an **Outdoors** map with mountains, trails and terrain (OpenTopoMap) and **Satellite** photos (Sentinel-2 cloudless by EOX). The map remembers your choice, and the Admin pin map has the same buttons. Provinces and states are shown for Canada, the US and Australia; other countries open as a whole.
 

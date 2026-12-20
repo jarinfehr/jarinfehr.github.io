@@ -14,8 +14,15 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-heigh
 
 /* nav */
 .nav{position:sticky;top:0;z-index:5;background:var(--slate);color:var(--cream);display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px/1 "Playfair Display",Georgia,serif;margin-right:auto}
-.brand svg{width:34px;height:34px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto;padding:4px 0}
+.brand .mtn{width:46px;height:27px;flex:none;fill:none;stroke:#6aab5d;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+.brand .wm{display:flex;flex-direction:column;gap:5px;line-height:1}
+.brand .wm b{font:800 18px/1 Montserrat,"Nunito Sans",sans-serif;letter-spacing:.2em;margin-right:-.2em}
+.brand .wm i{font:500 9.5px/1 Montserrat,"Nunito Sans",sans-serif;font-style:normal;letter-spacing:.45em;display:flex;align-items:center;gap:7px;opacity:.9}
+.brand .wm i::before,.brand .wm i::after{content:"";flex:1;height:1.5px;background:#6aab5d}
+.brand:hover .mtn,.brand:focus-visible .mtn{animation:peak .9s ease}
+@keyframes peak{0%{stroke-dasharray:900;stroke-dashoffset:900}100%{stroke-dasharray:900;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.brand:hover .mtn{animation:none}}
 .nav a.l{text-decoration:none;font-size:15px;padding:10px 4px;opacity:.85}
 .nav a.l:hover,.nav a.l:focus-visible{opacity:1;box-shadow:inset 0 -2px 0 var(--tan)}
 
@@ -179,8 +186,10 @@ footer a{color:var(--cream)}
 /* phones */
 @media(max-width:560px){
   .nav{gap:14px;padding-block:8px}
-  .brand{font-size:16px;gap:8px}
-  .brand svg{width:28px;height:28px}
+  .brand{gap:9px}
+  .brand .mtn{width:36px;height:21px}
+  .brand .wm b{font-size:14px;letter-spacing:.16em;margin-right:-.16em}
+  .brand .wm i{font-size:8px;letter-spacing:.32em;gap:5px}
   .nav a.l{font-size:15px;padding:10px 2px}
   .hero{height:min(78vh,560px)}
   .hero .card{bottom:16px}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new · Basecamp Archives</title>
+<meta name="claude:search" content="Release notes for Basecamp Archives, a family trip journal: a timeline of versions from 1.0 up, each with its date, a short title and a plain-language list of what's new for visitors.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23f3f1ec%22%2F%3E%3Cpath%20d%3D%22M5%2023L12.5%2013L15%2016.2L19.5%209.5L27%2023Z%22%20fill%3D%22none%22%20stroke%3D%22%234e8f45%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#20303c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What's new in Basecamp Archives">
+<meta property="og:description" content="Every update to Basecamp Archives, newest first.">
+<meta property="og:image" content="https://jarinfehr.github.io/basecamparchives/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
+<style>
+.uhead{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(16px,3vw,28px)}
+.uhead h1{font-size:clamp(40px,7vw,66px)}
+.uhead p{color:var(--soft);font-size:clamp(18px,2vw,21px);margin:12px 0 0;max-width:50ch}
+.now{display:inline-flex;gap:8px;align-items:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 8px;font-weight:700;font-size:17px}
+.now b{background:var(--green);color:#fff;border-radius:999px;padding:2px 10px}
+.tl{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 72px;position:relative}
+.line{position:absolute;left:calc(max(5vw,16px) + 15px);top:8px;bottom:72px;width:3px;background:var(--line);border-radius:3px}
+.line i{position:absolute;inset:0 0 auto;height:0;background:var(--green);border-radius:3px}
+.rel{position:relative;padding-left:52px;margin-bottom:28px}
+.dot{position:absolute;left:5px;top:24px;width:23px;height:23px;border-radius:50%;background:var(--bg);border:4px solid var(--line);transition:border-color .4s,background .4s,transform .4s}
+.rel.lit .dot{border-color:var(--green);background:var(--green);transform:scale(1.1)}
+.rel.latest .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--green) 30%,transparent)}
+.ucard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,28px)}
+.rel.latest .ucard{border-color:var(--green);box-shadow:0 14px 34px rgba(0,0,0,.12)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+.v{font:800 clamp(24px,3.2vw,30px)/1 Montserrat,"Nunito Sans",sans-serif;letter-spacing:.04em}
+.date{color:var(--soft);font-weight:700;font-size:17px}
+.new{background:var(--green);color:#fff;font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px;align-self:center}
+.ucard h2{font-size:clamp(22px,2.8vw,27px);margin:4px 0 12px}
+.ucard ul{margin:0;padding-left:20px;font-size:18px}
+.ucard li{margin:7px 0}
+.ucard li em{font-style:normal;font-weight:700;color:var(--green);font-size:14px;text-transform:uppercase;letter-spacing:.05em;margin-right:7px}
+.js .rel{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rel.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rel{opacity:1;transform:none;transition:none}.dot{transition:none}}
+@media (max-width:560px){.rel{padding-left:40px}.line{left:calc(max(5vw,16px) + 10px)}.dot{left:0;width:21px;height:21px}.ucard ul{font-size:17px}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="./" aria-label="Basecamp Archives, home"><svg class="mtn" viewBox="370 300 360 214" aria-hidden="true"><path d="M383 500L487 362L521 407L584 313L716 500Z"/></svg><span class="wm"><b>BASECAMP</b><i>ARCHIVES</i></span></a>
+  <a class="l" href="./#archives">Archives</a>
+  <a class="l" href="../"><span class="hm">← </span>Home</a>
+</nav>
+<header class="uhead">
+  <h1>What's new</h1>
+  <p>Every update to Basecamp Archives, newest first.</p>
+  <div class="now">Now on <b id="cur"></b></div>
+</header>
+<main class="tl">
+  <div class="line" aria-hidden="true"><i id="fill"></i></div>
+  <div id="list"></div>
+</main>
+<footer class="band" style="padding-block:28px"><div class="wrap"><span>Basecamp Archives · <a class="ver" href="../updates/">Whole-site updates</a></span><span class="fl"><a href="./">Back to the archives</a><a href="../">Home</a></span></div></footer>
+
+<script>
+/* Add a new release at the TOP of this list, and change the version in the
+   footers of index.html and trip.html to match. Write for visitors, not admin. */
+const RELEASES = [
+  {v: '3.1', date: '2026-12-20', title: 'A new logo', notes: [
+    ['New', 'Basecamp Archives has its own logo: a green mountain over the name.'],
+    ['New', 'The logo shows at the top of every page, in the browser tab, and on your Home Screen if you\'ve added Basecamp there.'],
+    ['New', 'Sending someone a link now shows the logo in the preview.'],
+    ['New', 'This page, so you can see what\'s changed.'],
+  ]},
+  {v: '3.0', date: '2026-12-20', title: 'Names, trip lengths, videos and notifications', notes: [
+    ['New', 'Every trip has its own name. Camping trips are numbered, like Basecamp One, and others get their own, like City Limits.'],
+    ['New', 'Each trip shows how many days it was.'],
+    ['New', 'Sort the trips: newest, oldest, longest, shortest, furthest from home, closest to home, or A to Z.'],
+    ['New', 'Trips can have videos as well as photos.'],
+    ['New', 'Trip pages show the first few photos, with a "Show all" button for the rest, so there\'s less scrolling.'],
+    ['New', 'In the photo viewer, use the arrows or swipe to go from one photo to the next.'],
+    ['New', 'Tap "Get notified" to get a notification on your phone or computer whenever a new trip is added.'],
+    ['New', 'Add Basecamp to your phone\'s Home Screen and it opens like an app.'],
+    ['New', 'A big photo can now sit at the top of the archive.'],
+  ]},
+  {v: '2.3', date: '2026-12-13', title: 'Full-screen map and map views', notes: [
+    ['New', 'Make the map full screen and move it around with one finger.'],
+    ['New', 'Three map views: Basecamp, Outdoors (mountains, trails and campgrounds) and Satellite.'],
+  ]},
+  {v: '2.2', date: '2026-12-13', title: 'Explore by province or state', notes: [
+    ['New', 'The globe is painted in Basecamp colours, with province, state and country lines.'],
+    ['New', 'Tap a province or state to open just that place and the trips in it.'],
+  ]},
+  {v: '2.1', date: '2026-12-13', title: 'The globe', notes: [
+    ['New', 'A spinning globe shows where every trip happened, even outside Alberta.'],
+    ['New', 'Tap a pin to see the trip and open its page.'],
+    ['New', 'Buttons above the globe jump straight to each place we\'ve been.'],
+  ]},
+  {v: '2.0', date: '2026-12-13', title: 'Real photos', notes: [
+    ['New', 'Trips can be filled in with real photos, captions and a cover photo.'],
+    ['Improved', 'Photos are made smaller behind the scenes, so pages load quickly on phones.'],
+  ]},
+  {v: '1.1', date: '2026-12-13', title: 'Motion, and who went', notes: [
+    ['New', 'The mountain scene moves as you scroll, and a little hiker walks along the top of the page.'],
+    ['New', 'Trip cards tilt toward your mouse, and photos slide into place as you scroll.'],
+    ['New', 'Every trip shows who went.'],
+    ['Improved', 'Made to fit phones. Motion turns off for anyone whose phone is set to reduce motion.'],
+  ]},
+  {v: '1.0', date: '2026-12-13', title: 'First camp', notes: [
+    ['New', 'Basecamp Archives opens with two trips: Basecamp One at Beauvais Lake, and City Limits in Calgary.'],
+    ['New', 'Each trip has its own page with the story, favourite moments and a photo gallery.'],
+  ]},
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', {month: 'long', day: 'numeric', year: 'numeric'});
+document.getElementById('cur').textContent = 'v' + RELEASES[0].v;
+document.getElementById('list').innerHTML = RELEASES.map((r, i) => `<section class="rel${i ? '' : ' latest'}" id="v${r.v.replace('.', '-')}">
+  <span class="dot" aria-hidden="true"></span>
+  <div class="ucard">
+    <div class="meta"><span class="v">v${esc(r.v)}</span><span class="date">${day(r.date)}</span>${i ? '' : '<span class="new">Latest</span>'}</div>
+    <h2>${esc(r.title)}</h2>
+    <ul>${r.notes.map(([k, n]) => `<li><em>${esc(k)}</em>${esc(n)}</li>`).join('')}</ul>
+  </div></section>`).join('');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll('.rel').forEach(el => io.observe(el));
+}
+// the trail fills in as you scroll, lighting each version's dot as it passes
+const fill = document.getElementById('fill'), line = fill.parentElement, rels = [...document.querySelectorAll('.rel')];
+let tick = 0;
+const draw = () => {
+  tick = 0;
+  const r = line.getBoundingClientRect(), mark = innerHeight * .6;
+  fill.style.height = Math.max(0, Math.min(r.height, mark - r.top)) + 'px';
+  rels.forEach(el => el.classList.toggle('lit', el.querySelector('.dot').getBoundingClientRect().top < mark));
+};
+addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(draw); }, {passive: true});
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>

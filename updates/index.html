@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Updates · Release notes</title>
-<meta name="claude:search" content="Release notes for a personal family website: a timeline of version numbers from 1.0 up, each with its date, a short title and a list of what changed in the home page hallway, the Basecamp Archives trip journal and the Shift Sync schedule app.">
+<meta name="claude:search" content="Release notes for the home page of a personal family website: a timeline of versions with dates and plain-language notes, plus links to each little site's own release notes.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M6%2031V14a10%2010%200%200%201%2020%200v17Z%22%20fill%3D%22%233f7a3a%22%2F%3E%3Cpath%20d%3D%22M9%2014a7%207%200%200%201%2014%200v3H9Z%22%20fill%3D%22%23f2cf98%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2222%22%20r%3D%221.8%22%20fill%3D%22%23e4c27a%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#25211d">
@@ -47,7 +47,12 @@ main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 72px;position:relativ
 .card h2{font-size:clamp(21px,2.6vw,25px);margin:2px 0 12px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
-.t-home{background:var(--floor2)}.t-basecamp{background:var(--green)}.t-shift{background:var(--terra)}.t-site{background:var(--blue)}
+.t-home{background:var(--floor2)}.t-site{background:var(--blue)}
+.sh{font-size:clamp(22px,2.8vw,26px);margin:34px 0 12px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.site{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:14px 18px;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.site:hover,.site:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.site b{font-size:19px}.site span{color:var(--soft)}.site i{font-style:normal;font-weight:700;color:var(--green);margin-top:4px}
 ul{margin:0;padding-left:20px}
 li{margin:6px 0}
 li em{font-style:normal;font-weight:700;color:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
@@ -61,11 +66,13 @@ footer a{color:#f0e4d0}
 </style>
 </head>
 <body>
-<div class="top"><a href="../">← Home</a><a href="../basecamparchives/">Basecamp Archives →</a></div>
+<div class="top"><a href="../">← Home</a></div>
 <header>
   <h1>Updates</h1>
-  <p>Everything that's changed around here, newest first, like release notes for an app.</p>
-  <div class="now">Now on <b id="cur"></b></div>
+  <p>What's changed on the home page and across the whole site, newest first. Each little site keeps its own notes too.</p>
+  <div class="now">Home page <b id="cur"></b></div>
+  <h2 class="sh">Each site's own updates</h2>
+  <div class="sites" id="sites"></div>
 </header>
 <main>
   <div class="line" aria-hidden="true"><i id="fill"></i></div>
@@ -76,73 +83,43 @@ footer a{color:#f0e4d0}
 <script>
 /* Add a new release at the TOP of this list. */
 const RELEASES = [
-  {v: '3.0', date: '2026-12-20', title: 'Names, dates, videos and notifications', tags: ['basecamp', 'site'], notes: [
-    ['New', 'Each archive gets its own name, like "Basecamp One" or "City Limits", fully editable in Admin.'],
-    ['New', 'First and last day for each trip. Cards show how many days it was (can be turned off in Admin settings).'],
-    ['New', 'Sort the archives: newest, oldest, longest, shortest, furthest, closest or A to Z. Admin picks the default.'],
-    ['New', 'Videos: upload short clips (up to 24 MB) or add YouTube and Vimeo links. They play right on the trip page.'],
-    ['New', 'Drag photos and videos into order, or use the new "Arrange" strip of small thumbnails.'],
-    ['New', 'The photo editor folds away to save scrolling, and trip pages show the first 9 with a "Show all" button.'],
-    ['New', 'Header photo for the archive home page, chosen in Admin.'],
-    ['New', '"Get notified" button. Admin can send a notification with the trip name, a short preview and its cover photo.'],
-    ['New', 'Sign out right from the floating Admin bar.'],
-    ['New', 'Photo viewer has arrow buttons and swipe on phones.'],
-    ['New', 'Basecamp can be added to a phone\'s Home Screen like an app.'],
-    ['New', 'This Updates page.'],
-    ['Fixed', 'Moving a photo with the arrows no longer leaves its caption behind.'],
+  {v: '1.6', date: '2026-12-20', title: 'Updates pages', tags: ['site'], notes: [
+    ['New', 'This page, for changes to the home page and the site as a whole.'],
+    ['New', 'Each little site keeps its own list of what\'s new. Find them under "Each site\'s own updates" above.'],
   ]},
-  {v: '2.3', date: '2026-12-13', title: 'Full-screen map and map views', tags: ['basecamp'], notes: [
-    ['New', 'Full-screen button on the globe, with one-finger moving and mouse-wheel zoom.'],
-    ['New', 'Map views: Basecamp, Outdoors (terrain and trails) and Satellite.'],
-    ['Improved', 'Changes to the site show up right away instead of after the browser cache runs out.'],
-  ]},
-  {v: '2.2', date: '2026-12-13', title: 'Province and state cut-outs', tags: ['basecamp'], notes: [
-    ['New', 'Globe painted in Basecamp colours, with province, state and country lines.'],
-    ['New', 'Hover a place to highlight it; click it to open a cut-out of just that place and its trips.'],
-  ]},
-  {v: '2.1', date: '2026-12-13', title: 'The globe', tags: ['basecamp'], notes: [
-    ['New', 'A spinning globe replaces the Alberta-only map. Tap a pin to open its trip.'],
-    ['New', 'Place buttons to jump to each province or state you\'ve been to.'],
-    ['New', 'Search for a place when pinning a trip in Admin.'],
-  ]},
-  {v: '2.0', date: '2026-12-13', title: 'Admin sign-in', tags: ['basecamp'], notes: [
-    ['New', 'Sign in with a passcode to add, edit, reorder and delete trips right on the site.'],
-    ['New', 'Upload photos from a phone; they\'re shrunk automatically so pages load fast.'],
-    ['New', 'Captions, cover photos and who-went names for every trip.'],
-  ]},
-  {v: '1.5', date: '2026-12-13', title: 'Shift Sync on personal accounts', tags: ['shift'], notes: [
-    ['Moved', 'Shift Sync now runs on personal GitHub, OneSignal and Cloudflare accounts.'],
-    ['Fixed', 'Schedule notifications arrive again.'],
-    ['New', 'The old Shift Sync address forwards to the new one.'],
+  {v: '1.5', date: '2026-12-13', title: 'Shift Sync moves in', tags: ['site'], notes: [
+    ['Moved', 'Shift Sync now lives at jarinfehr.github.io/shiftsync.'],
+    ['Improved', 'The old Shift Sync link still works and sends you to the new one.'],
   ]},
   {v: '1.4', date: '2026-12-13', title: 'Finishing touches', tags: ['site'], notes: [
-    ['New', 'A friendly "Wrong door" page for broken links.'],
-    ['New', 'Tab icons and link previews for texting the links.'],
+    ['New', 'A friendly "Wrong door" page if a link is broken, with a button back home.'],
+    ['New', 'Each site has its own icon in the browser tab, and links look nice when you text them.'],
   ]},
   {v: '1.3', date: '2026-12-13', title: 'Live on the web', tags: ['site'], notes: [
     ['New', 'The site is live at jarinfehr.github.io.'],
-    ['New', 'Short addresses: /basecamparchives and /shiftsync.'],
+    ['New', 'Short, easy addresses for each site, like /basecamparchives and /shiftsync.'],
   ]},
-  {v: '1.2', date: '2026-12-13', title: 'Shift Sync door', tags: ['home', 'basecamp'], notes: [
-    ['New', 'The middle door opens Shift Sync, in its own colours.'],
-    ['New', 'Names on trips can be added, changed or removed.'],
+  {v: '1.2', date: '2026-12-13', title: 'The Shift Sync door', tags: ['home'], notes: [
+    ['New', 'The middle door opens Shift Sync, painted in its own colours.'],
   ]},
-  {v: '1.1', date: '2026-12-13', title: 'Motion and bigger text', tags: ['home', 'basecamp'], notes: [
-    ['New', 'Doors swing open, window scenes shift with the cursor, and the lamp glows at night.'],
-    ['New', 'Basecamp scenes move as you scroll, a little hiker walks along the top, and cards tilt toward the cursor.'],
-    ['Improved', 'Larger door text, and layouts made for phones.'],
-    ['Improved', 'Motion turns off for anyone whose device is set to reduce motion.'],
+  {v: '1.1', date: '2026-12-13', title: 'Motion and bigger text', tags: ['home'], notes: [
+    ['New', 'Doors swing open, the window scenes shift with your mouse, and the lamp glows at night.'],
+    ['Improved', 'Bigger, easier-to-read door signs, and a layout made for phones.'],
+    ['Improved', 'Motion turns off for anyone whose phone is set to reduce motion.'],
   ]},
-  {v: '1.0', date: '2026-12-13', title: 'Come on in', tags: ['home', 'basecamp'], notes: [
+  {v: '1.0', date: '2026-12-13', title: 'Come on in', tags: ['home'], notes: [
     ['New', 'The home page: a hallway of doors, each opening its own little site.'],
-    ['New', 'Basecamp Archives, with Basecamp One (Beauvais Lake) and the Calgary trip.'],
-    ['New', 'Trip pages with the story, field notes and a photo gallery.'],
   ]},
 ];
-const TAGS = {home: ['Home', 't-home'], basecamp: ['Basecamp Archives', 't-basecamp'], shift: ['Shift Sync', 't-shift'], site: ['Whole site', 't-site']};
+const TAGS = {home: ['Home page', 't-home'], site: ['Whole site', 't-site']};
+/* Each little site with its own release notes. Add one here when another site gets its own page. */
+const SITES = [
+  {name: 'Basecamp Archives', href: '../basecamparchives/updates.html', v: '3.1', blurb: 'Our trips, stories and photos', cls: 't-basecamp'},
+];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', {month: 'long', day: 'numeric', year: 'numeric'});
 document.getElementById('cur').textContent = 'v' + RELEASES[0].v;
+document.getElementById('sites').innerHTML = SITES.map(s => `<a class="site" href="${s.href}"><b>${esc(s.name)}</b><span>${esc(s.blurb)}</span><i>v${esc(s.v)} · See what's new →</i></a>`).join('');
 document.getElementById('list').innerHTML = RELEASES.map((r, i) => `<section class="rel${i ? '' : ' latest'}" id="v${r.v.replace('.', '-')}">
   <span class="dot" aria-hidden="true"></span>
   <div class="card">
